@@ -6,6 +6,7 @@
 - Fixed `scripts/extract.py` peak VRAM selection (`B1`/`B2` fix: `gpu_samples.peak_used_mib` ahead of `after_suite.gpu`, updating `m1e_*_cache_3584_8k` to `5033.33` used / `933.67` free in `summary.csv` and `F6`), plus added `scripts/extract_s4.py`, `scripts/archive_s4_logs.py`, `scripts/trace_replay.py`, `s2_paired_h2.json`, and draft-2020-12 schemas `s4_summary.schema.json` and `perplexity.schema.json`.
 - Fixed doc metric calibration bugs `B1`–`B6` in `scripts/generate_docs_tables.py` (exact requested pin `4014.73 MiB` vs realized `3969.00 MiB`, paired H2 `95% CI` ratios/differences, `471` vs `512` token generation caveat, and monotonic `-ncmoe 48..40` phrasing) and added `S4_KEY_FINDINGS`, `S4_SUMMARY_TABLE`, `S4_COMPARISONS_TABLE`, `H7_REPLAY_TABLE`, and `PERPLEXITY_TABLE`.
 - Added deterministic SVG/PNG Figures 9 (`f9-cache-saturation-and-replay`) and 10 (`f10-context-share-power-pcie`) and updated Figure 6 (`F6`) and `figures/QA.md` (`206` verified data points across `11` PNG+SVG outputs).
+- Renamed repository slug to `qwen3-30b-on-6gb-vram` (formerly `moe-cache-gtx1660s-windows`) for plain-language discoverability and published the `v0.3.0` release.
 - Added [`docs/session4-closure.md`](docs/session4-closure.md) and updated `README.md`, `report/`, `ATTRIBUTION.md`, and `tests/`.
 
 ## v0.2.0 - 2026-12-15

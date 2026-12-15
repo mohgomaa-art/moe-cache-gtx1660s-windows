@@ -1,5 +1,5 @@
 {
-  "name": "moe-cache-gtx1660s-windows",
+  "name": "qwen3-30b-on-6gb-vram",
   "version": "0.3.0",
   "private": true,
   "type": "module",

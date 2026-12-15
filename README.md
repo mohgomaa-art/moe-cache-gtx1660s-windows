@@ -1,6 +1,6 @@
 # Dynamic Expert Caching vs Static Placement for Qwen3-30B-A3B on a GTX 1660 SUPER (Windows, llama.cpp b13269): A Reproducible Measurement Study
 
-**One machine, one build, raw logs included.**
+**Running a 30B Mixture-of-Experts LLM (`Qwen3-30B-A3B`) on a 6 GB VRAM GPU (GTX 1660 SUPER, Windows 11) — one machine, one build (`llama.cpp b13269`), raw logs included.**
 
 > **Scope and Attribution Notice:** This is an empirical engineering measurement study of existing runtime features already shipped in upstream `llama.cpp` (`--cpu-moe`, `--n-cpu-moe`, `--moe-cache-mib`, `--moe-cache-cpu-share`). Dynamic expert caching was **not** invented or modified by this repository. The study is not peer reviewed, and all results apply solely to the single Windows 11 workstation and software build tested here.
 
@@ -106,7 +106,7 @@ Full protocol details appear in [`report/methodology.md`](report/methodology.md)
 ## Structure
 
 ```text
-moe-cache-gtx1660s-windows/
+qwen3-30b-on-6gb-vram/
   benchmarks/
     MANIFEST.md          # Complete file/SHA-256 audit and gap accounting
     raw/                 # Raw JSONL, server logs, typeperf CSVs (no weights)

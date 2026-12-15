@@ -94,7 +94,7 @@ export function SocialPreview({
 
       <line x1={64} y1={542} x2={w - 64} y2={542} stroke={c.grid} strokeWidth={1} />
       <text x={64} y={576} fontFamily={fMono} fontSize={14} fill={c.secondary}>
-        Repository: moe-cache-gtx1660s-windows | Data: benchmarks/processed/summary.csv
+        Repository: qwen3-30b-on-6gb-vram | Data: benchmarks/processed/summary.csv
       </text>
     </svg>
   );
