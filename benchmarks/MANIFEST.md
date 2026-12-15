@@ -84,14 +84,6 @@ Note: Prebuilt CUDA/llama.cpp executables and DLLs in `D:\llm\bin\` are excluded
 
 ---
 
----
-
----
-
----
-
----
-
 ## 4. Repository `benchmarks/raw/` Inventory (M1 Controlled + M0 Scrubbed Prior Logs)
 
 Note on M1 scope: Controlled M1d (`cliff_ncmoe_28`, `cliff_ncmoe_26`, `n=3`), M1e (`cold` vs `warm`, `n=3`), and M1c partial (`bench_ncmoe_48` through `bench_ncmoe_40`, `r=5`) completed before the user directed stopping further benchmarking (`stop benshmarking we have already enough to note`). Remaining planned runs (M1a `n=5` server matrix, M1b isolated `8K` vs `16K` at `cache 3072`, remaining M1c points `39..24`, and M1f `llama-perplexity`) were not executed and remain unmeasured or `n=1`/`n=2` from Session 1 exploratory logs.

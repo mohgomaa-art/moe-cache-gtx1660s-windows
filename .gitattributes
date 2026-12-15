@@ -1,0 +1,3 @@
+benchmarks/raw/** -text
+figures/png/*.png binary
+figures/src/fonts/*.ttf binary

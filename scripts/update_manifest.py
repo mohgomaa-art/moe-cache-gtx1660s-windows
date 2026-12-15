@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -66,7 +67,7 @@ def update_manifest() -> None:
     marker = "## 4. Repository `benchmarks/raw/` Inventory (M1 Controlled + M0 Scrubbed Prior Logs)"
     base = MANIFEST_PATH.read_text(encoding="utf-8")
     if marker in base:
-        base = base[: base.index(marker)].rstrip() + "\n"
+        base = re.sub(r"(?:\r?\n---\s*)+$", "", base[: base.index(marker)].rstrip()) + "\n"
 
     lines = [
         base.rstrip(),
