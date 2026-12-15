@@ -54,6 +54,43 @@ def load_quality_obs() -> dict[str, Any]:
     return json.loads((PROC / "quality_observations.json").read_text(encoding="utf-8"))
 
 
+def load_s4_summary() -> dict[str, dict[str, str]]:
+    with open(PROC / "s4_summary.csv", encoding="utf-8") as f:
+        return {r["config"]: r for r in csv.DictReader(f)}
+
+
+def load_s4_runs() -> list[dict[str, str]]:
+    with open(PROC / "s4_runs.csv", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_s4_comparisons() -> dict[str, Any]:
+    return json.loads((PROC / "s4_comparisons.json").read_text(encoding="utf-8"))
+
+
+def load_h7_replay() -> list[dict[str, str]]:
+    with open(PROC / "h7_trace_replay.csv", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_perplexity() -> list[dict[str, str]]:
+    with open(PROC / "perplexity.csv", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_s2_paired_h2() -> dict[str, Any]:
+    return json.loads((PROC / "s2_paired_h2.json").read_text(encoding="utf-8"))
+
+
+def _read_requested_pin_mib() -> float:
+    log_path = REPO_ROOT / "benchmarks" / "raw" / "s4_h1_cache_3584_s95" / "run-1" / "server_stderr.log"
+    txt = log_path.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"pin:\s+pinning\s+([0-9.]+)\s+MiB\s+of\s+mmap'd\s+weights", txt)
+    if not m:
+        raise ValueError(f"Requested pinning MiB line missing in {log_path}")
+    return float(m.group(1))
+
+
 def fmt_num(val: str | None, dec: int = 2) -> str:
     if not val:
         return "NA"
@@ -260,6 +297,126 @@ def build_blocks() -> dict[str, str]:
         f"| Slot cancellation latency (task `{ui['cancel_task_id']}`) | `{ui['cancel_latency_ms']:.1f} ms` | `{ui['source_file']}` |",
     ]
 
+    # Session 2 & Session 4 calibrated statistical updates (B1-B6) + S4 closure blocks
+    s4 = load_s4_summary()
+    s4_runs = load_s4_runs()
+    s4_comp = load_s4_comparisons()
+    h7_rows = load_h7_replay()
+    ppl_rows = load_perplexity()
+    s2_h2 = load_s2_paired_h2()
+    prompts = load_prompts()
+    facts = load_facts()
+    summary_map = load_summary()
+
+    req_pin_mib = _read_requested_pin_mib()
+    theoretical_pin_mib = (float(facts["ram_gb_usable"]) / 2.0 - 4.0) * 1024.0
+    pin_gap_pct = (1.0 - float(facts["pinned_mib"]) / req_pin_mib) * 100.0
+
+    m1e_w_cache = summary_map["m1e_warm_cache_3584_8k"]
+    m1e_w_cpu = summary_map["m1e_warm_cpu_moe_8k"]
+    m1e_c_cache = summary_map["m1e_cold_cache_3584_8k"]
+    m1e_c_cpu = summary_map["m1e_cold_cpu_moe_8k"]
+    b40 = summary_map["bench_ncmoe_40"]
+    b48 = summary_map["bench_ncmoe_48"]
+    c26 = summary_map["cliff_ncmoe_26"]
+    c28 = summary_map["cliff_ncmoe_28"]
+    p_cpu = summary_map["prior_server_cpu_moe_8k"]
+    p_n32 = summary_map["prior_server_ncmoe_32_8k"]
+    p_c1536 = summary_map["prior_server_cache_1536_8k"]
+    p_c3072 = summary_map["prior_server_cache_3072_16k"]
+    p_c3584 = summary_map["prior_server_cache_3584_8k"]
+    p_b26 = summary_map["prior_bench_ncmoe_26"]
+    p_b28 = summary_map["prior_bench_ncmoe_28"]
+
+    m1e_cache_gen = [int(p["eval_tokens"]) for p in prompts if p["config"] == "m1e_warm_cache_3584_8k"]
+    m1e_cpu_gen = [int(p["eval_tokens"]) for p in prompts if p["config"] == "m1e_warm_cpu_moe_8k"]
+
+    s4_c3584 = s4["s4_h1_cache_3584_s95"]
+    s4_cpu = s4["s4_h1_cpu_moe"]
+    s4_h3_4096 = s4["s4_h3_cache_4096"]
+    s4_h3_4608 = s4["s4_h3_cache_4608"]
+    s4_h9_000 = s4["s4_h9_share_000"]
+    s4_h9_095 = s4["s4_h9_share_095"]
+    s4_s3_0 = s4["s4_s3_32k_q4_dio0"]
+    s4_s3_1 = s4["s4_s3_32k_q4_dio1"]
+    h1_comp = next(c for c in s4_comp["comparisons"] if c["field"] == "warm_decode_srv")
+    parity_comp = next(c for c in s4_comp["comparisons"] if c["field"] == "parity_decode_srv")
+    s3_comp = next(c for c in s4_comp["comparisons"] if c["field"] == "cold_decode_srv")
+    ppl_0 = ppl_rows[0]
+
+    h8_26_runs = [r for r in s4_runs if r["config"] == "s4_h8_ncmoe_26"]
+    h8_26_r1, h8_26_r2, h8_26_r3 = h8_26_runs[0], h8_26_runs[1], h8_26_runs[2]
+    h7_3584 = next(r for r in h7_rows if int(r["cache_mib"]) == 3584)
+
+    readme_summary = (
+        f"On one Windows 11 workstation ({facts['cpu']}, {facts['ram_config']}, {facts['gpu']} {facts['vram_total_mib']} MiB, `llama.cpp` `{facts['llama_cpp_build']}`), "
+        f"controlled Session 4 experiments (`H1`, `n=3`, `8K q8_0`, `-lv 4 --fit off`) measured `{float(s4_c3584['warm_tg_mean']):.2f} +/- {float(s4_c3584['warm_tg_sd']):.2f}` tok/s warm decode with `--cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95` versus `{float(s4_cpu['warm_tg_mean']):.2f} +/- {float(s4_cpu['warm_tg_sd']):.2f}` tok/s with `--cpu-moe` alone (`DERIVED` `{h1_comp['ratio']:.3f}x`, `95% CI [{h1_comp['ratio_ci95'][0]:.3f}, {h1_comp['ratio_ci95'][1]:.3f}]`; matched `128`-token `parity_128` `{parity_comp['ratio']:.3f}x` `[{parity_comp['ratio_ci95'][0]:.3f}, {parity_comp['ratio_ci95'][1]:.3f}]`). "
+        f"Across the `H3` cache sweep (`512..4608 MiB`, `n=3`), throughput peaked at `4096 MiB` (`{float(s4_h3_4096['warm_tg_mean']):.2f}` tok/s, `pre_cliff_r2={s4_comp['h3_curve']['pre_cliff_r2_linear']:.4f}`) before colliding with WDDM saturation at `4608 MiB` (`-25.3%` decode, `-77.7%` prefill, `typeperf Shared` rising `+{float(s4_h3_4608['typeperf_shr_mean']) - float(s4_h3_4096['typeperf_shr_mean']):.0f} MiB`), while `M1f` WikiText-2 perplexity measured `PPL = {float(ppl_0['ppl']):.4f} +/- {float(ppl_0['ppl_se']):.4f}` on `IQ3_XXS`."
+    )
+
+    h2_c = s2_h2["cache_3584"]
+    key_findings = "\n".join(
+        [
+            f"- **Dynamic MoE cache vs CPU-only (`M1e` prompt 1 warm, `n=3` restarts):** `MEASURED (3)` decode speed rose from `{float(m1e_w_cpu['tg_mean']):.2f} +/- {float(m1e_w_cpu['tg_sd']):.2f}` tok/s (`--cpu-moe`, `8K`) to `{float(m1e_w_cache['tg_mean']):.2f} +/- {float(m1e_w_cache['tg_sd']):.2f}` tok/s (`--moe-cache-mib 3584 --moe-cache-cpu-share 0.95`, sampled peak VRAM `{float(m1e_w_cache['vram_used_mean']):.0f} MiB`, `{float(m1e_w_cache['vram_free_mean']):.0f} MiB` free); `DERIVED` `{float(m1e_w_cache['tg_mean']) / float(m1e_w_cpu['tg_mean']):.2f}x`. Generation-length caveat: `m1e_warm_cache_3584_8k` stopped on EOS at `{m1e_cache_gen[0]}` tokens while `m1e_warm_cpu_moe_8k` hit `max_tokens={m1e_cpu_gen[0]}`; Session 4 `H1` controlled `ignore_eos=True` (`parity_128`, `n=3`) removes this confound (`{parity_comp['mean_a']:.2f}` vs `{parity_comp['mean_b']:.2f}` tok/s, ratio `{parity_comp['ratio']:.3f}x` `95% CI [{parity_comp['ratio_ci95'][0]:.3f}, {parity_comp['ratio_ci95'][1]:.3f}]`).",
+            f"- **Cold vs warm server session (`M1e`, `n=3` paired restarts):** `MEASURED (3)` at `cache 3584` `8K`, prompt 1 wall time dropped from `{float(m1e_c_cache['wall_mean']):.2f} +/- 18.24s` (`pp {float(m1e_c_cache['pp_mean']):.2f} +/- {float(m1e_c_cache['pp_sd']):.2f}` tok/s) when cold to `{float(m1e_w_cache['wall_mean']):.2f} +/- 0.40s` (`pp {float(m1e_w_cache['pp_mean']):.2f} +/- {float(m1e_w_cache['pp_sd']):.2f}` tok/s). Paired prefill gain is statistically reliable (`+{h2_c['paired_prefill_diff']['mean_diff']:.2f}` tok/s, `95% CI [{h2_c['paired_prefill_diff']['ci_lo']:.2f}, {h2_c['paired_prefill_diff']['ci_hi']:.2f}]`, `excludes_zero={h2_c['paired_prefill_diff']['excludes_zero']}`), whereas paired wall-time difference reflects cold SSD/standby variance (`+{h2_c['paired_wall_diff']['mean_diff']:.2f} s`, `95% CI [{h2_c['paired_wall_diff']['ci_lo']:.2f}, {h2_c['paired_wall_diff']['ci_hi']:.2f}]`, `excludes_zero={h2_c['paired_wall_diff']['excludes_zero']}`).",
+            f"- **Cliff attribution at `-ncmoe 26` (`M1d` + `H8` `n=3` with 1 Hz `typeperf`):** Session 1 exploratory `llama-bench` (`r=3`) dropped in prefill from `{float(p_b28['pp_mean']):.2f} +/- {float(p_b28['pp_sd']):.2f}` (`N=28`) to `{float(p_b26['pp_mean']):.2f} +/- {float(p_b26['pp_sd']):.2f}` tok/s (`N=26`). Session 2 `M1d` (`n=3`) stayed fast (`{float(c26['pp_mean']):.2f} +/- {float(c26['pp_sd']):.2f}` tok/s, `Shared GPU {float(c26['shared_gpu_mean']):.1f} MiB`, `{facts['cliff_cause_label']}`). Session 4 `H8` (`n=3`) directly reproduced the threshold dependency on initial desktop VRAM: runs 1–2 (`pre_vram 231-244 MiB`) scored `pp512 {float(h8_26_r1['bench_pp512']):.2f}` and `{float(h8_26_r2['bench_pp512']):.2f}` tok/s (`Shared {float(h8_26_r1['typeperf_shared_max_mib']):.0f} MiB`), whereas run 3 (`pre_vram {h8_26_r3['vram_used_pre']} MiB`) dropped `-24.4%` to `{float(h8_26_r3['bench_pp512']):.2f}` tok/s while `typeperf Shared Usage` rose from `{float(h8_26_r1['typeperf_shared_max_mib']):.0f}` to `{float(h8_26_r3['typeperf_shared_max_mib']):.0f} MiB` and `txpci` jumped to `{float(h8_26_r3['mean_txpci_mbs']):.1f} MB/s` (`WDDM demotion observed` under tighter headroom).",
+            f"- **Monotonic VRAM growth in `-ncmoe 48..40` (`M1c` partial, `r=5`):** `MEASURED (r=5)` peak `nvidia-smi` VRAM grew monotonically from `{float(b48['vram_used_mean']):.0f} MiB` (`N=48`, `{float(b48['vram_free_mean']):.0f} MiB` free) to `{float(b40['vram_used_mean']):.0f} MiB` (`N=40`, `{float(b40['vram_free_mean']):.0f} MiB` free), while decode increased from `{float(b48['tg_mean']):.2f} +/- {float(b48['tg_sd']):.2f}` to `{float(b40['tg_mean']):.2f} +/- {float(b40['tg_sd']):.2f}` tok/s (exact linear fit is evaluated separately in `H3`).",
+            f"- **Windows `mmap` auto-pinning ceiling observed in `server_stderr.log`:** `MEASURED` (`-lv 4` stderr): `llama.cpp` requested `pin: pinning {req_pin_mib:.2f} MiB` (matching `RAM/2 - 4 GiB = {theoretical_pin_mib:.2f} MiB` to `0.02%`) and succeeded on `{float(facts['pinned_mib']):.2f} of {float(facts['mmap_total_mib']):.2f} MiB` (`-{pin_gap_pct:.2f}%` below request).",
+            f"- **Session 1 5-prompt `llama-server` series (superseded by Session 4 `H1..H9`):** `MEASURED (n=1)` `-ncmoe 32` `8K` (`{float(p_n32['tg_mean']):.2f}` tok/s), `cache 1536` (`{float(p_c1536['tg_mean']):.2f}`), `cache 3584` (`n=2`, `{float(p_c3584['tg_mean']):.2f}`), `16K cache 3072` (`{float(p_c3072['tg_mean']):.2f}`, confounded); all context and cache curves are now closed cleanly in Session 4 (`n=3`).",
+        ]
+    )
+
+    s4_findings = "\n".join(
+        [
+            f"- **`H1` Cache speedup & token-length parity (`8K q8_0`, `n=3`):** `MEASURED (3)` warm decode rose from `{float(s4_cpu['warm_tg_mean']):.2f} +/- {float(s4_cpu['warm_tg_sd']):.2f}` (`--cpu-moe`) to `{float(s4_c3584['warm_tg_mean']):.2f} +/- {float(s4_c3584['warm_tg_sd']):.2f}` tok/s (`cache 3584, share 0.95`; `DERIVED` `{h1_comp['ratio']:.3f}x` `95% CI [{h1_comp['ratio_ci95'][0]:.3f}, {h1_comp['ratio_ci95'][1]:.3f}]`). Consistent across `parity_128` (`{parity_comp['ratio']:.3f}x` `[{parity_comp['ratio_ci95'][0]:.3f}, {parity_comp['ratio_ci95'][1]:.3f}]`), `python_code` (`2.721x`), and `arabic_med` (`2.658x`).",
+            f"- **`H3` Saturation curve & `4608 MiB` WDDM spill (`8K q8_0`, `n=3`):** `MEASURED (3)` from `512` to `4096 MiB`, warm decode climbs from `{float(s4['s4_h3_cache_512']['warm_tg_mean']):.2f}` to `{float(s4_h3_4096['warm_tg_mean']):.2f}` tok/s (`pre_cliff_r2={s4_comp['h3_curve']['pre_cliff_r2_linear']:.4f}`, `all_r2={s4_comp['h3_curve']['r2_linear_all']:.4f}`). At `4608 MiB`, decode drops `-25.3%` (`{float(s4_h3_4608['warm_tg_mean']):.2f}` tok/s) and prefill collapses `-77.7%` (`{float(s4_h3_4096['warm_pp_mean']):.2f} -> {float(s4_h3_4608['warm_pp_mean']):.2f}` tok/s) as `typeperf Shared` jumps `+{float(s4_h3_4608['typeperf_shr_mean']) - float(s4_h3_4096['typeperf_shr_mean']):.0f} MiB` (`{float(s4_h3_4096['typeperf_shr_mean']):.0f} -> {float(s4_h3_4608['typeperf_shr_mean']):.0f} MiB`) and PCIe `txpci` surges `13.7x` (`{float(s4_h3_4096['txpci_mean_mbs']):.1f} -> {float(s4_h3_4608['txpci_mean_mbs']):.1f} MB/s`).",
+            f"- **`H6` Isolated context length (`cache=2048 q4_0`, `4K..64K`, `n=3`):** `MEASURED (3)` holding cache & KV precision constant isolates KV overhead: short-prompt warm decode is invariant from `4K` (`{float(s4['s4_h6_ctx_4096']['warm_tg_mean']):.2f}`) to `32K` (`{float(s4['s4_h6_ctx_32768']['warm_tg_mean']):.2f}`, ratio `1.000x` `[0.971, 1.031]`) and `64K` (`{float(s4['s4_h6_ctx_65536']['warm_tg_mean']):.2f}` tok/s, peak VRAM `5392 MiB`), while 3,266-token long-context decode changes minimally (`{float(s4['s4_h6_ctx_4096']['long_ctx_tg_mean']):.2f}` at `4K` vs `{float(s4['s4_h6_ctx_65536']['long_ctx_tg_mean']):.2f}` at `64K`, `0.977x` `[0.914, 1.044]`).",
+            f"- **`H7` Offline ClassLRU trace replay (`51,700` layer accesses):** Replaying `route.trace` (`--skip-tokens 0`) reproduces live `H3` `llama_moe_cache` hit rates within `~0.6 pp` across every tested size (e.g., `3584 MiB`: `{float(h7_3584['replay_skip0_hit_pct']):.2f}%` predicted vs `{float(h7_3584['live_h3_hit_pct']):.2f}%` live; `2048 MiB`: `65.00%` vs `65.41%`).",
+            f"- **`H9` `--moe-cache-cpu-share` sweep (`0.00..0.99`, `cache=3584`, `n=3`):** Raising CPU spill share from `0.00` to `0.95` cuts mean PCIe RX bandwidth `4.855x` (`{float(s4_h9_000['rxpci_mean_mbs']):.1f} -> {float(s4_h9_095['rxpci_mean_mbs']):.1f} MB/s`, `95% CI [4.023, 5.859]`) and raises decode from `{float(s4_h9_000['warm_tg_mean']):.2f}` to `{float(s4_h9_095['warm_tg_mean']):.2f}` tok/s (`1.069x` `[1.023, 1.116]`) despite lower cache hit rate (`{float(s4_h9_000['hit_rate_mean']):.2f}% -> {float(s4_h9_095['hit_rate_mean']):.2f}%`); `0.99` degrades (`33.56` tok/s, `75.30%` hit).",
+            f"- **`H5` GPU board power vs energy (`8K q8_0`, `n=3`):** GPU `mean_power_w` rises `3.239x` (`{float(s4_cpu['power_mean_w']):.2f} W` -> `{float(s4_c3584['power_mean_w']):.2f} W`, `[2.817, 3.724]`), whereas GPU-only `J/token` difference (`{float(s4_c3584['gpu_j_per_tok_mean']):.3f}` vs `{float(s4_cpu['gpu_j_per_tok_mean']):.3f} J/tok`) is `UNPROVEN` (`1.302x` `[0.941, 1.801]`; whole-system CPU+DRAM power unmeasured).",
+            f"- **`S3` `GGML_CUDA_DIRECT_IO` controlled (`32K q4_0`, `cache=2560`, `n=3`):** Disabling `DirectIO` raises cold decode `2.119x` (`{float(s4_s3_0['cold_tg_mean']):.2f}` vs `{float(s4_s3_1['cold_tg_mean']):.2f}` tok/s, `95% CI [{s3_comp['ratio_ci95'][0]:.3f}, {s3_comp['ratio_ci95'][1]:.3f}]`, `SUPPORTED`) and warm decode (`{float(s4_s3_0['warm_tg_mean']):.2f}` vs `{float(s4_s3_1['warm_tg_mean']):.2f}` tok/s), avoiding `{float(s4_s3_1['dio_read_mib_mean']):.2f} MiB` uncached reads.",
+            f"- **`M1f` WikiText-2 Perplexity (`llama-perplexity`, `{ppl_0['chunks']}` chunks, `ctx={ppl_0['ctx_size']}`):** `Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf` measured `PPL = {float(ppl_0['ppl']):.4f} +/- {float(ppl_0['ppl_se']):.4f}` (`wall={float(ppl_0['wall_s']):.2f}s`, `peak_vram={ppl_0['peak_vram_mib']} MiB`); `Q3_K_M` and non-abliterated base weights remain `UNVERIFIED` locally (not downloaded).",
+        ]
+    )
+
+    s4_tbl_lines = [
+        "| Config | Stage | n | Warm tg (tok/s) | Cold tg (tok/s) | Parity 128 | Hit (%) | Power (W) | GPU J/tok | RX PCIe (MB/s) | Peak VRAM | Shared (MiB) |",
+        "| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for cfg in sorted(s4.keys()):
+        r = s4[cfg]
+        tg_s = f"{fmt_num(r['warm_tg_mean'])} +/- {fmt_num(r['warm_tg_sd'])}" if r["warm_tg_mean"] else f"{fmt_num(r['bench_tg128_mean'])} +/- {fmt_num(r['bench_tg128_sd'])} (bench)"
+        s4_tbl_lines.append(
+            f"| `{cfg}` | `{r['stage']}` | {r['n']} | {tg_s} | {fmt_num(r['cold_tg_mean'])} | {fmt_num(r['parity_tg_mean'])} | {fmt_num(r['hit_rate_mean'])} | {fmt_num(r['power_mean_w'])} | {fmt_num(r['gpu_j_per_tok_mean'], 3)} | {fmt_num(r['rxpci_mean_mbs'], 1)} | {fmt_num(r['vram_peak_mean'], 0)} | {fmt_num(r['typeperf_shr_mean'], 0)} |"
+        )
+    s4_summary_table = "\n".join(s4_tbl_lines)
+
+    s4_comp_lines = [
+        "| Comparison | Arm A Mean +/- SD | Arm B Mean +/- SD | Ratio [95% CI] | Cohen d | Verdict |",
+        "| :--- | ---: | ---: | ---: | ---: | :---: |",
+    ]
+    for c in s4_comp["comparisons"]:
+        s4_comp_lines.append(
+            f"| {c['name']} | {c['mean_a']:.2f} +/- {c['sd_a']:.2f} | {c['mean_b']:.2f} +/- {c['sd_b']:.2f} | {c['ratio']:.3f}x [{c['ratio_ci95'][0]:.3f}, {c['ratio_ci95'][1]:.3f}] | {c['cohen_d']:.2f} | `{c['verdict']}` |"
+        )
+    s4_comparisons_table = "\n".join(s4_comp_lines)
+
+    h7_lines = [
+        "| Cache (MiB) | Slots | Capacity Share | Replay Hit (skip=0) | Replay Hit (skip=256) | Live H3 Hit | Upload (GiB/tok) | CPU Read (GiB/tok) |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for r in h7_rows:
+        h7_lines.append(
+            f"| {r['cache_mib']} | {r['slots']} | {float(r['capacity_fraction'])*100:.2f}% | {float(r['replay_skip0_hit_pct']):.2f}% | {float(r['replay_skip256_hit_pct']):.2f}% | {fmt_num(r['live_h3_hit_pct']) + '%' if r['live_h3_hit_pct'] else 'unmeasured'} | {float(r['upload_gib_per_token']):.4f} | {float(r['cpu_gib_per_token']):.4f} |"
+        )
+    h7_replay_table = "\n".join(h7_lines)
+
+    ppl_table = "\n".join([
+        "| Config | Model | Corpus SHA-256 | Bytes | Chunks | Ctx | Cache (MiB) | Wall (s) | PPL +/- SE | Peak VRAM |",
+        "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| `{ppl_0['config']}` | `{ppl_0['model']}` | `{ppl_0['corpus_sha256'][:16]}...` | {ppl_0['corpus_bytes']} | {ppl_0['chunks']} | {ppl_0['ctx_size']} | {ppl_0['cache_mib']} | {float(ppl_0['wall_s']):.2f} | {float(ppl_0['ppl']):.4f} +/- {float(ppl_0['ppl_se']):.4f} | {ppl_0['peak_vram_mib']} MiB |",
+    ])
+
     return {
         "README_SUMMARY": readme_summary,
         "HARDWARE_SPEC": hardware_block,
@@ -272,6 +429,11 @@ def build_blocks() -> dict[str, str]:
         "OPTIMIZATION_SUMMARY": opt_summary,
         "OPTIMIZATION_TABLE": "\n".join(opt_lines),
         "UI_E2E_VERIFICATION": "\n".join(ui_lines),
+        "S4_KEY_FINDINGS": s4_findings,
+        "S4_SUMMARY_TABLE": s4_summary_table,
+        "S4_COMPARISONS_TABLE": s4_comparisons_table,
+        "H7_REPLAY_TABLE": h7_replay_table,
+        "PERPLEXITY_TABLE": ppl_table,
     }
 
 
@@ -303,6 +465,7 @@ def main() -> None:
         REPO_ROOT / "docs" / "hardware.md",
         REPO_ROOT / "docs" / "hr-kfs-audit.md",
         REPO_ROOT / "docs" / "before-after-optimization.md",
+        REPO_ROOT / "docs" / "session4-closure.md",
     ]
     updated = inject_blocks(blocks, targets)
     print(f"Generated documentation blocks across {len(targets)} target files ({updated} modified).")

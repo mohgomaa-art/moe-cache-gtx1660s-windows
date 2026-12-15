@@ -312,8 +312,8 @@ def extract_all(
                         "run": metrics["run"],
                         "pp_tok_s": round(t["prompt_per_second"], 4),
                         "tg_tok_s": round(t["predicted_per_second"], 4),
-                        "vram_used_mib": after_gpu.get("used_mib") or gpu.get("peak_used_mib"),
-                        "vram_free_mib": after_gpu.get("free_mib") or gpu.get("min_free_mib"),
+                        "vram_used_mib": gpu.get("peak_used_mib") if gpu.get("peak_used_mib") is not None else after_gpu.get("used_mib"),
+                        "vram_free_mib": gpu.get("min_free_mib") if gpu.get("min_free_mib") is not None else after_gpu.get("free_mib"),
                         "shared_gpu_mib": None,
                         "pagefile_delta_mb": metrics.get("pagefile_delta_mb"),
                         "wall_s": metrics.get("wall_s"),
@@ -535,6 +535,9 @@ def extract_all(
         )
 
     extract_optimization_ab(raw_root, processed_root)
+    from extract_s4 import extract_session4_and_perplexity
+
+    extract_session4_and_perplexity(raw_root, processed_root, run_rows)
     return run_rows, prompt_rows, summary_rows
 
 

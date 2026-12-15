@@ -111,3 +111,57 @@ def test_optimization_csv_matches_manifest_and_schema() -> None:
         assert row["phase_label"] in schema["properties"]["phase_label"]["enum"]
         assert float(row["t1_tg_tok_s"]) > 0
         assert float(row["t2_tg_tok_s"]) > 0
+
+
+
+def test_b1_peak_vram_fix_in_summary() -> None:
+    summary_csv = REPO_ROOT / "benchmarks" / "processed" / "summary.csv"
+    with open(summary_csv, encoding="utf-8") as f:
+        rows = {r["config"]: r for r in csv.DictReader(f)}
+
+    warm = rows["m1e_warm_cache_3584_8k"]
+    assert float(warm["vram_used_mean"]) == 5033.3333
+    assert float(warm["vram_free_mean"]) == 933.6667
+    assert abs(float(warm["vram_used_mean"]) + float(warm["vram_free_mean"]) - 5967.0) < 0.05
+
+
+def test_s4_outputs_and_schemas() -> None:
+    s4_runs_csv = REPO_ROOT / "benchmarks" / "processed" / "s4_runs.csv"
+    s4_summary_csv = REPO_ROOT / "benchmarks" / "processed" / "s4_summary.csv"
+    h7_csv = REPO_ROOT / "benchmarks" / "processed" / "h7_trace_replay.csv"
+    s2_paired_json = REPO_ROOT / "benchmarks" / "processed" / "s2_paired_h2.json"
+    ppl_csv = REPO_ROOT / "benchmarks" / "processed" / "perplexity.csv"
+
+    with open(s4_runs_csv, encoding="utf-8") as f:
+        s4_runs = list(csv.DictReader(f))
+    assert len(s4_runs) == 73
+    assert all(r["status"] == "ok" for r in s4_runs)
+    assert all(r["graceful_exit"] == "True" for r in s4_runs if r["stage"] != "h8")
+
+    with open(s4_summary_csv, encoding="utf-8") as f:
+        s4_summary = list(csv.DictReader(f))
+    s4_schema = json.loads((REPO_ROOT / "benchmarks" / "schemas" / "s4_summary.schema.json").read_text(encoding="utf-8"))
+    assert list(s4_summary[0].keys()) == s4_schema["required"]
+    assert len(s4_summary) == 25
+    allowed_stages = set(s4_schema["properties"]["stage"]["enum"])
+    for r in s4_summary:
+        assert r["stage"] in allowed_stages
+        assert int(r["n"]) >= 1
+
+    with open(h7_csv, encoding="utf-8") as f:
+        h7_rows = list(csv.DictReader(f))
+    assert len(h7_rows) == 10
+    assert float(h7_rows[0]["cache_mib"]) == 512.0
+    assert float(h7_rows[-1]["cache_mib"]) == 5120.0
+
+    paired = json.loads(s2_paired_json.read_text(encoding="utf-8"))
+    assert "cache_3584" in paired and "cpu_moe" in paired
+    assert paired["cache_3584"]["paired_prefill_diff"]["excludes_zero"] is True
+
+    with open(ppl_csv, encoding="utf-8") as f:
+        ppl_rows = list(csv.DictReader(f))
+    ppl_schema = json.loads((REPO_ROOT / "benchmarks" / "schemas" / "perplexity.schema.json").read_text(encoding="utf-8"))
+    assert list(ppl_rows[0].keys()) == ppl_schema["required"]
+    assert len(ppl_rows) == 1
+    assert ppl_rows[0]["config"] == "perplexity_ablit_iq3_xxs"
+    assert float(ppl_rows[0]["ppl"]) == 9.3818

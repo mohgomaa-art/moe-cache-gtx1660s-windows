@@ -43,10 +43,25 @@ def count_expected_opt_rows() -> int:
     return count
 
 
+def count_expected_s4_rows() -> tuple[int, int]:
+    runs = 0
+    cfgs = 0
+    for cfg_dir in sorted(p for p in RAW_ROOT.iterdir() if p.is_dir() and p.name.startswith("s4_")):
+        cfgs += 1
+        runs += sum(1 for r in cfg_dir.iterdir() if r.is_dir() and r.name.startswith("run-") and (r / "run.json").is_file())
+    return runs, cfgs
+
+
+def count_expected_ppl_rows() -> int:
+    return sum(1 for p in RAW_ROOT.iterdir() if p.is_dir() and p.name.startswith("perplexity_") and (p / "run-1" / "metrics.json").is_file())
+
+
 def update_manifest() -> None:
     expected = count_expected_rows()
     total_expected = sum(expected.values())
     expected_opt = count_expected_opt_rows()
+    s4_runs, s4_cfgs = count_expected_s4_rows()
+    ppl_rows = count_expected_ppl_rows()
 
     marker = "## 4. Repository `benchmarks/raw/` Inventory (M1 Controlled + M0 Scrubbed Prior Logs)"
     base = MANIFEST_PATH.read_text(encoding="utf-8")
@@ -64,7 +79,9 @@ def update_manifest() -> None:
         "",
         f"Note on Session 3 (`v0.2.0` Optimization Before/After Extension): `{expected_opt}` complete two-turn desktop-load optimization benchmarks (`~9.5 GiB` free physical RAM) plus `1` post-optimization live UI cancellation verification log (`opt_ui_cancel_32k_q4`) are stored under `benchmarks/raw/opt_*/run-1/` and extracted strictly separately into `benchmarks/processed/optimization_ab.csv` and `benchmarks/processed/ui_e2e_verification.json`.",
         "",
-        f"Expected `benchmarks/processed/runs.csv` total rows: `{total_expected}` across `{len(expected)}` series. Expected `benchmarks/processed/optimization_ab.csv` rows: `{expected_opt}`.",
+        f"Note on Session 4 (`v0.3.0` Controlled H1-H9 Closure + M1f Perplexity): `{s4_runs}` controlled GPU benchmark runs across `{s4_cfgs}` conditions (`s4_*`, with graceful `CTRL_C_EVENT` cache-stats logging, `1 Hz nvidia-smi dmon` power/PCIe counters, and filtered process-scoped `typeperf_proc.csv`) plus `{ppl_rows}` `llama-perplexity` baseline (`perplexity_ablit_iq3_xxs`) are archived separately and extracted into `benchmarks/processed/s4_runs.csv`, `s4_summary.csv`, `s4_comparisons.json`, `h7_trace_replay.csv`, and `perplexity.csv`.",
+        "",
+        f"Expected `benchmarks/processed/runs.csv` total rows: `{total_expected}` across `{len(expected)}` series. Expected `benchmarks/processed/optimization_ab.csv` rows: `{expected_opt}`. Expected `benchmarks/processed/s4_runs.csv` rows: `{s4_runs}` across `{s4_cfgs}` configs. Expected `benchmarks/processed/perplexity.csv` rows: `{ppl_rows}`.",
         "",
         "### 4.1 Series Row Contract",
         "",
