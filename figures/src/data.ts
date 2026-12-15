@@ -1,0 +1,186 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = path.resolve(HERE, '..', '..');
+export const PROCESSED_DIR = path.join(REPO_ROOT, 'benchmarks', 'processed');
+
+export interface SummaryRow {
+  config: string;
+  source: 'bench' | 'server';
+  session: 'session_1_exploratory' | 'session_2_controlled';
+  context: number;
+  cache_mib: number;
+  cold_or_warm: 'cold' | 'warm' | 'mixed';
+  n: number;
+  reported_repeats: number;
+  pp_mean: number | null;
+  pp_sd: number | null;
+  tg_mean: number | null;
+  tg_sd: number | null;
+  vram_used_mean: number | null;
+  vram_free_mean: number | null;
+  shared_gpu_mean: number | null;
+  pagefile_delta_mean: number | null;
+  wall_mean: number | null;
+  temp_mean: number | null;
+}
+
+export interface PromptRow {
+  config: string;
+  run: number;
+  prompt_index: number;
+  task_id: number;
+  cache_n: number | null;
+  prompt_tokens: number;
+  prompt_ms: number;
+  pp_tok_s: number;
+  eval_tokens: number;
+  eval_ms: number;
+  tg_tok_s: number;
+  cold_or_warm: string;
+}
+
+export interface SystemFacts {
+  cpu: string;
+  cpu_cores: number;
+  cpu_threads: number;
+  cpu_isa: string[];
+  motherboard: string;
+  ram_gb_nominal: number;
+  ram_gb_usable: number;
+  ram_config: string;
+  ram_module: string;
+  gpu: string;
+  gpu_arch: string;
+  vram_total_mib: number;
+  vram_cuda_mib: number;
+  pcie_link: string;
+  nvidia_driver: string;
+  os: string;
+  llama_cpp_build: string;
+  llama_cpp_commit: string;
+  cuda_runtime: string;
+  model_name: string;
+  model_bytes: number;
+  model_sha256: string;
+  model_layers: number;
+  model_params_b: number;
+  model_active_b: number;
+  ssd_drive: string;
+  pinned_mib: number;
+  mmap_total_mib: number;
+  m1d_ncmoe28_shared_mib: number;
+  m1d_ncmoe26_shared_mib: number;
+  cliff_cause_label: string;
+}
+
+function parseCsvRecords(filePath: string): Record<string, string>[] {
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
+  const lines = raw.split(/\r?\n/);
+  const headers = lines[0].split(',');
+  return lines.slice(1).filter(Boolean).map((line) => {
+    const cols = line.split(',');
+    const rec: Record<string, string> = {};
+    headers.forEach((h, i) => {
+      rec[h] = cols[i] ?? '';
+    });
+    return rec;
+  });
+}
+
+function numOrNull(v: string): number | null {
+  if (v === '' || v === undefined) return null;
+  const parsed = Number(v);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function loadSummary(): SummaryRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 'summary.csv'));
+  return records.map((r) => ({
+    config: r.config,
+    source: r.source as 'bench' | 'server',
+    session: r.session as 'session_1_exploratory' | 'session_2_controlled',
+    context: Number(r.context),
+    cache_mib: Number(r.cache_mib),
+    cold_or_warm: r.cold_or_warm as 'cold' | 'warm' | 'mixed',
+    n: Number(r.n),
+    reported_repeats: Number(r.reported_repeats),
+    pp_mean: numOrNull(r.pp_mean),
+    pp_sd: numOrNull(r.pp_sd),
+    tg_mean: numOrNull(r.tg_mean),
+    tg_sd: numOrNull(r.tg_sd),
+    vram_used_mean: numOrNull(r.vram_used_mean),
+    vram_free_mean: numOrNull(r.vram_free_mean),
+    shared_gpu_mean: numOrNull(r.shared_gpu_mean),
+    pagefile_delta_mean: numOrNull(r.pagefile_delta_mean),
+    wall_mean: numOrNull(r.wall_mean),
+    temp_mean: numOrNull(r.temp_mean),
+  }));
+}
+
+export interface RunRow {
+  config: string;
+  source: 'bench' | 'server';
+  context: number;
+  cache_mib: number;
+  run: number;
+  pp_tok_s: number | null;
+  tg_tok_s: number | null;
+  vram_used_mib: number | null;
+  vram_free_mib: number | null;
+  shared_gpu_mib: number | null;
+  pagefile_delta_mb: number | null;
+  wall_s: number | null;
+  temp_c: number | null;
+  cold_or_warm: string;
+}
+
+export function loadRuns(): RunRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 'runs.csv'));
+  return records.map((r) => ({
+    config: r.config,
+    source: r.source as 'bench' | 'server',
+    context: Number(r.context),
+    cache_mib: Number(r.cache_mib),
+    run: Number(r.run),
+    pp_tok_s: numOrNull(r.pp_tok_s),
+    tg_tok_s: numOrNull(r.tg_tok_s),
+    vram_used_mib: numOrNull(r.vram_used_mib),
+    vram_free_mib: numOrNull(r.vram_free_mib),
+    shared_gpu_mib: numOrNull(r.shared_gpu_mib),
+    pagefile_delta_mb: numOrNull(r.pagefile_delta_mb),
+    wall_s: numOrNull(r.wall_s),
+    temp_c: numOrNull(r.temp_c),
+    cold_or_warm: r.cold_or_warm,
+  }));
+}
+
+export function loadPrompts(): PromptRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 'prompts.csv'));
+  return records.map((r) => ({
+    config: r.config,
+    run: Number(r.run),
+    prompt_index: Number(r.prompt_index),
+    task_id: Number(r.task_id),
+    cache_n: numOrNull(r.cache_n),
+    prompt_tokens: Number(r.prompt_tokens),
+    prompt_ms: Number(r.prompt_ms),
+    pp_tok_s: Number(r.pp_tok_s),
+    eval_tokens: Number(r.eval_tokens),
+    eval_ms: Number(r.eval_ms),
+    tg_tok_s: Number(r.tg_tok_s),
+    cold_or_warm: r.cold_or_warm,
+  }));
+}
+
+export function loadSystemFacts(): SystemFacts {
+  return JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 'system_facts.json'), 'utf8')) as SystemFacts;
+}
+
+export function byConfig(rows: SummaryRow[], config: string): SummaryRow {
+  const found = rows.find((r) => r.config === config);
+  if (!found) throw new Error(`Missing config in summary.csv: ${config}`);
+  return found;
+}
