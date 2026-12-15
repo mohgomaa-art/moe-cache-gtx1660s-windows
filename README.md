@@ -1,0 +1,145 @@
+# Dynamic Expert Caching vs Static Placement for Qwen3-30B-A3B on a GTX 1660 SUPER (Windows, llama.cpp b13269): A Reproducible Measurement Study
+
+**One machine, one build, raw logs included.**
+
+> **Scope and Attribution Notice:** This is an empirical engineering measurement study of existing runtime features already shipped in upstream `llama.cpp` (`--cpu-moe`, `--n-cpu-moe`, `--moe-cache-mib`, `--moe-cache-cpu-share`). Dynamic expert caching was **not** invented or modified by this repository. The study is not peer reviewed, and all results apply solely to the single Windows 11 workstation and software build tested here.
+
+<!-- BEGIN GENERATED: README_SUMMARY -->
+On one Windows 11 workstation (Intel Core i5-11400F, 2x8 GB DDR4-3200 dual channel, NVIDIA GeForce GTX 1660 SUPER 6144 MiB, `llama.cpp` `b13269`), enabling dynamic GPU MoE caching (`--cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95`) reached `MEASURED (n=3)` 32.88 +/- 0.87 tok/s warm decode on prompt 1 (`en_math`, `cache_n <= 1`) versus 11.60 +/- 0.27 tok/s without cache (`DERIVED`: 2.83x on that workload). Across Session 1 5-prompt `llama-server` runs, token-weighted decode rose from 9.78 tok/s (`n=1`, cold prompt 1) and 15.70 tok/s (`-ncmoe 32`, `n=1`) to 29.14 +/- 0.59 tok/s (`n=2`). Session 2 controlled `typeperf` checks at `-ncmoe 26` (`n=3`) measured 135.32 +/- 29.42 tok/s prefill with `90.0 MiB` peak Shared GPU usage, leaving the earlier Session 1 `-ncmoe 26` prefill drop (`46.59 tok/s`, `-60.4%` vs `28`) with **cause unconfirmed**.
+<!-- END GENERATED: README_SUMMARY -->
+
+## Main Figure
+
+![Decode throughput by placement across llama-bench and llama-server runs](figures/png/f3-decode-throughput.png)
+
+## Hardware
+
+Measurements were collected on a single hardware and software configuration (`D:\llm\`):
+
+<!-- BEGIN GENERATED: HARDWARE_SPEC -->
+- **CPU:** Intel Core i5-11400F (6 cores / 12 threads; `AVX2, AVX512F, ggml-cpu-icelake.dll`)
+- **Motherboard & System RAM:** ASUS PRIME H510M-E, 2x8 GB DDR4-3200 dual channel (`Lexar LD4AU008G-3200ST`, `15.84 GiB` OS-usable / `16 GB` nominal)
+- **GPU:** NVIDIA GeForce GTX 1660 SUPER (`Turing TU116 (CC 7.5, no tensor cores)`, `6144 MiB` dedicated VRAM / `6143 MiB` CUDA, `PCIe 3.0 x16`)
+- **Storage:** `D: SATA SSD` (working directory `D:\llm\`)
+- **Software:** `Windows 11`, NVIDIA driver `610.88`, `llama.cpp` `b13269` (`467be7e23`, `win-cuda-12.4-x64`)
+- **Weight File (link + digest only):** `Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf` (`11,849,327,552` bytes, SHA-256 `2e1f167d6c038ed2b0edc03c9740190a07955a19ea580cd410d4858bfe82c84e`)
+<!-- END GENERATED: HARDWARE_SPEC -->
+
+## Key Findings
+
+<!-- BEGIN GENERATED: KEY_FINDINGS -->
+- **Dynamic MoE cache vs CPU-only (prompt 1 warm, `n=3` restarts):** `MEASURED (3)` decode speed rose from `11.60 +/- 0.27` tok/s (`--cpu-moe`, `8K`) to `32.88 +/- 0.87` tok/s (`--moe-cache-mib 3584 --moe-cache-cpu-share 0.95`, peak VRAM `4970 MiB`, `997 MiB` free); `DERIVED` speedup `2.83x` on this single prompt.
+- **Cold vs warm server session (`M1e`, `n=3` restarts):** `MEASURED (3)` at `cache 3584` `8K`, prompt 1 wall time dropped from `36.17 +/- 18.24s` (`pp 4.59 +/- 2.90` tok/s) when cold to `15.09 +/- 0.40s` (`pp 60.19 +/- 2.43` tok/s) after one distinct warm-up turn (`cache_n <= 1`). At `--cpu-moe` (`cache=0`), cold wall time was `61.90 +/- 16.63s` vs `45.12 +/- 1.04s` warm.
+- **Cliff attribution at `-ncmoe 26` (`M1d`, `n=3` with 1 Hz `typeperf`):** Session 1 exploratory `llama-bench` (`r=3`) dropped in prefill from `117.55 +/- 20.90` tok/s (`-ncmoe 28`) to `46.59 +/- 3.12` tok/s (`-ncmoe 26`, `DERIVED` `-60.4%`). Session 2 controlled `M1d` (`n=3`) did not reproduce the drop (`pp512 135.32 +/- 29.42` tok/s; `tg128 21.59 +/- 1.34` tok/s; peak VRAM `5919 MiB`; `typeperf` Shared GPU `90.0 MiB` vs `111.3 MiB` at `N=28`). **Classification:** `cause unconfirmed` (`WDDM demotion` NOT observed by `typeperf`).
+- **Linear VRAM scaling in `-ncmoe 48..40` (`M1c` partial, `r=5`):** `MEASURED (r=5)` peak `nvidia-smi` VRAM grew monotonically from `1107 MiB` (`N=48`, `4860 MiB` free) to `2949 MiB` (`N=40`, `3018 MiB` free), while decode increased from `11.20 +/- 0.63` to `14.55 +/- 0.93` tok/s.
+- **Windows `mmap` auto-pinning ceiling observed in `server_stderr.log`:** `MEASURED` / log-observed (`prior_server_cache_3584_8k/run-2`): `pin: pinned 3969.00 of 10584.00 MiB of mmap'd weights`, consistent with `SOURCE-DOC` (`docs/moe-cache.md`) Windows pinning limits (`RAM/2 - 4 GiB`).
+- **Session 1 5-prompt `llama-server` series (low-`n` exploratory):** `MEASURED (n=1)` at `-ncmoe 32` (`8K`) was `15.70` tok/s decode; `cache 1536` (`n=1`) `23.79` tok/s; `cache 3584` (`n=2`) `29.14 +/- 0.59` tok/s; `16K` with `cache 3072` (`n=1`) `26.62` tok/s (`UNVERIFIED` context isolation because `8K+3072` control and `M1a` `n=5` sweeps were halted per user instruction).
+<!-- END GENERATED: KEY_FINDINGS -->
+
+## Comparison Table
+
+All rows below are generated directly from `benchmarks/processed/summary.csv`. Session 1 (`S1`, exploratory) and Session 2 (`S2`, controlled) are reported separately and never pooled, and `llama-bench` (`context=640`) is kept separate from `llama-server` (`8192` and `16384`).
+
+<!-- BEGIN GENERATED: SUMMARY_TABLE -->
+| Config | Source | Session | Ctx | Cache (MiB) | Mode | n (reps) | Prefill pp (tok/s) | Decode tg (tok/s) | Peak VRAM (MiB) | Shared GPU (MiB) | Wall (s) |
+| :--- | :--- | :--- | ---: | ---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| `prior_bench_ncmoe_24` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 48.00 +/- 3.29 | 19.94 +/- 0.76 | NA | NA | NA |
+| `prior_bench_ncmoe_26` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 46.59 +/- 3.12 | 19.12 +/- 1.13 | NA | NA | NA |
+| `prior_bench_ncmoe_28` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 117.55 +/- 20.90 | 19.57 +/- 0.39 | NA | NA | NA |
+| `prior_bench_ncmoe_30` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 112.76 +/- 19.19 | 18.38 +/- 1.19 | NA | NA | NA |
+| `prior_bench_ncmoe_32` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 109.71 +/- 20.05 | 16.71 +/- 0.91 | NA | NA | NA |
+| `prior_bench_ncmoe_34` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 106.04 +/- 19.08 | 15.74 +/- 0.62 | NA | NA | NA |
+| `prior_bench_ncmoe_36` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 102.66 +/- 20.22 | 13.62 +/- 1.29 | NA | NA | NA |
+| `prior_bench_ncmoe_38` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 97.68 +/- 18.56 | 15.10 +/- 0.30 | NA | NA | NA |
+| `prior_bench_ncmoe_40` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 94.28 +/- 19.65 | 14.70 +/- 0.24 | NA | NA | NA |
+| `prior_bench_ncmoe_48` | `bench` | `S1` | 640 | 0 | `warm` | 1 (r=3) | 106.88 +/- 9.28 | 10.79 +/- 0.15 | NA | NA | NA |
+| `prior_server_cache_1536_8k` | `server` | `S1` | 8192 | 1536 | `warm` | 1 | 93.49 | 23.79 | NA | NA | 121.3 |
+| `prior_server_cache_3072_16k` | `server` | `S1` | 16384 | 3072 | `warm` | 1 | 60.66 | 26.62 | NA | NA | 131.6 |
+| `prior_server_cache_3584_8k` | `server` | `S1` | 8192 | 3584 | `warm` | 2 | 97.21 +/- 8.03 | 29.14 +/- 0.59 | NA | NA | 103.9 |
+| `prior_server_cpu_moe_8k` | `server` | `S1` | 8192 | 0 | `mixed` | 1 | 22.34 | 9.78 | NA | NA | 359.3 |
+| `prior_server_ncmoe_32_8k` | `server` | `S1` | 8192 | 0 | `warm` | 1 | 88.00 | 15.70 | NA | NA | 168.5 |
+| `bench_ncmoe_40` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 101.84 +/- 16.53 | 14.55 +/- 0.93 | 2949 | NA | 100.4 |
+| `bench_ncmoe_41` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 98.91 +/- 17.36 | 14.27 +/- 0.53 | 2739 | NA | 128.9 |
+| `bench_ncmoe_42` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 105.27 +/- 10.15 | 14.06 +/- 0.33 | 2540 | NA | 92.7 |
+| `bench_ncmoe_43` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 143.83 +/- 3.65 | 14.56 +/- 1.46 | 2320 | NA | 72.7 |
+| `bench_ncmoe_44` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 144.16 +/- 1.94 | 15.78 +/- 0.42 | 1991 | NA | 68.5 |
+| `bench_ncmoe_45` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 142.74 +/- 2.17 | 15.51 +/- 0.83 | 1771 | NA | 69.9 |
+| `bench_ncmoe_46` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 98.28 +/- 8.62 | 12.43 +/- 0.29 | 1553 | NA | 104.3 |
+| `bench_ncmoe_47` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 89.86 +/- 16.25 | 11.67 +/- 0.57 | 1339 | NA | 143.1 |
+| `bench_ncmoe_48` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 84.52 +/- 35.68 | 11.20 +/- 0.63 | 1107 | NA | 119.9 |
+| `cliff_ncmoe_26` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 135.32 +/- 29.42 | 21.59 +/- 1.34 | 5919 | 90.0 | 51.1 |
+| `cliff_ncmoe_28` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 105.23 +/- 15.62 | 18.55 +/- 0.21 | 5764 | 111.3 | 103.8 |
+| `m1e_cold_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `cold` | 3 | 4.59 +/- 2.90 | 25.18 +/- 2.30 | 4959 | NA | 36.2 |
+| `m1e_cold_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `cold` | 3 | 7.80 +/- 6.93 | 10.57 +/- 0.68 | 1352 | NA | 61.9 |
+| `m1e_warm_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `warm` | 3 | 60.19 +/- 2.43 | 32.88 +/- 0.87 | 4970 | NA | 15.1 |
+| `m1e_warm_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `warm` | 3 | 45.56 +/- 1.97 | 11.60 +/- 0.27 | 1350 | NA | 45.1 |
+<!-- END GENERATED: SUMMARY_TABLE -->
+
+## Method
+
+Two `llama.cpp` `b13269` (`win-cuda-12.4-x64`) executables were measured in isolation after stopping unnecessary processes:
+
+1. **Controlled microbenchmarks (`llama-bench.exe`, `M1c`/`M1d`):** `-ngl 99 -t 6 -fa 1 -ctk q8_0 -ctv q8_0 -b 512 -ub 256 -p 512 -n 128 -o jsonl` with `-r 5` (`-ncmoe 48..40`) or `-r 3` (`-ncmoe 28, 26` across `n=3` runs with 1 Hz Windows `typeperf` per-process GPU memory sampling).
+2. **Controlled server warm/cold trials (`llama-server.exe`, `M1e`):** Independent restarts (`n=3`) measuring cold prompt 1 (`en_math`, `temperature=0.0`, `seed=42`, `max_tokens=512`, `cache_n=0`) before a distinct-prefix calibration turn, followed by a repeat measurement (`cache_n <= 1`) with 1 Hz `nvidia-smi` sampling.
+3. **Session 1 exploratory server series (`S1`):** Single- or dual-run 5-prompt evaluations (`en_math`, `arabic_med`, `python_code`, `strict_format`, `long_evidence`) archived separately with token-weighted means parsed directly from raw stderr slot timings. No refusal or alignment prompts are published (`M1g`).
+
+Full protocol details appear in [`report/methodology.md`](report/methodology.md).
+
+## Reproduce
+
+1. **Extract processed CSVs and schemas from `benchmarks/raw/` (no weights required):**
+   ```powershell
+   python scripts/extract.py
+   python scripts/update_manifest.py
+   python scripts/generate_docs_tables.py
+   python -m pytest -v tests/
+   ```
+2. **Render deterministic SVG and PNG figures from CSVs (`1800x1100` + `1280x640`):**
+   ```powershell
+   npm ci
+   npm run figures
+   npm run verify:figures
+   ```
+3. **Re-run hardware measurements (`D:\llm\` binaries and model required):** See [`docs/reproduction.md`](docs/reproduction.md) and [`scripts/run_benchmarks.py`](scripts/run_benchmarks.py).
+
+## Structure
+
+```text
+moe-cache-gtx1660s-windows/
+  benchmarks/
+    MANIFEST.md          # Complete file/SHA-256 audit and gap accounting
+    raw/                 # Raw JSONL, server logs, typeperf CSVs (no weights)
+    processed/           # Generated CSVs and summary JSON files
+    schemas/             # JSON Schemas (Draft 2020-12) for processed CSVs
+  docs/                  # Hardware, install, reproduction, glossary, HR-KFS audit
+  figures/
+    png/                 # Committed deterministic PNGs (1800x1100, 1280x640)
+    svg/                 # Committed deterministic SVGs
+    src/                 # TSX figure components, data loader, OFL fonts, Resvg driver
+    QA.md                # Per-figure visual inspection and fix log
+  report/                # Full technical report, methodology, results, limitations, BibTeX
+  scripts/               # Benchmark runner, extractor, table generator, HR-KFS repro
+  tests/                 # Pytest verification suite
+```
+
+## Limitations and Safety Note
+
+- **Incomplete M1 replication due to stop directive:** Controlled M1d (`n=3`), M1e (`n=3`), and M1c (`-ncmoe 48..40`, `r=5`) completed before benchmarking was halted at the user's request. Planned `n=5` server cache sweeps (`1024..3584`), isolated `8K` vs `16K` at `cache 3072`, `-ncmoe 39..24` at `r=5`, and `llama-perplexity` (`IQ3_XXS` vs `Q3_K_M`) were **not** executed (`NOT VERIFIED`).
+- **Cliff cause unconfirmed:** The Session 1 `-ncmoe 26` prefill drop did not reproduce under clean Session 2 idle VRAM (`typeperf` Shared GPU remained flat). PageFile deltas do not measure GPU shared memory.
+- **Output quality and non-generalization:** Five prompts do not constitute a quality benchmark, and single-machine numbers do not generalize beyond this hardware/driver/build combination. Specific `IQ3_XXS` Arabic lexical artifacts are logged in [`report/limitations.md`](report/limitations.md).
+- **Safety note:** The tested model is a third-party abliterated derivative (`huihui-ai` / `mradermacher`). This repository reports systems performance and benchmark instrumentation only, claims nothing regarding refusal rates, and provides no guidance on misuse.
+
+## Related Work
+
+Verified references checked live during authoring (`HTTP 200`):
+
+- `ggml-org/llama.cpp` (`MIT`, tested `b13269` commit `467be7e23`; repo `HEAD 6db3c57`, 2026-12-14) — [docs/moe-cache.md](https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/moe-cache.md), [Discussion #24528](https://github.com/ggml-org/llama.cpp/discussions/24528), [PR #30966](https://github.com/ggml-org/llama.cpp/pull/30966).
+- `AbdHajjar/hotset` (`Apache-2.0`, `HEAD 1363a65`, 2026-12-10) — [GitHub repository](https://github.com/AbdHajjar/hotset).
+- `mohamed-rabee3/bantam` (`License: NOASSERTION`, `HEAD 95932f3`, 2026-12-05) — [GitHub repository](https://github.com/mohamed-rabee3/bantam).
+- `FedericoTs/quantprobe` (`MIT`, `HEAD 0a4334a`, 2026-11-28) — [GitHub repository](https://github.com/FedericoTs/quantprobe).
+- `Cavemanmining` GTX 1660 SUPER MMQ/Turing build report — [GitHub Gist](https://gist.github.com/Cavemanmining/b1ccb2d1d0e3b414eaab595346566731).
+- Base model (`Apache-2.0`): [Qwen/Qwen3-30B-A3B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507); third-party abliterated + quantized variant: [mradermacher/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-i1-GGUF](https://huggingface.co/mradermacher/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-i1-GGUF).
+
+## Citation
+
+See [`CITATION.cff`](CITATION.cff), [`report/references.bib`](report/references.bib), and [`ATTRIBUTION.md`](ATTRIBUTION.md). License split: original scripts under MIT ([`LICENSE`](LICENSE)); original raw data, CSVs, documentation, and figures under CC-BY-4.0 ([`LICENSE-DATA`](LICENSE-DATA)).
