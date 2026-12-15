@@ -25,3 +25,8 @@ Five prompts cannot evaluate model capability or accuracy. Inspection of archive
 - **Arabic medical lexical distortions observed:** `خلايا مغصية, تهابض نسيجي` appeared inside the bulleted comparison alongside truncation at `512` tokens before the two requested clinical examples.
 - **Python docstring inconsistency observed:** `>>> second_largest_distinct([1, 1, 1, 1])` doctest example expected `1` while the function body returned `None` for `< 2` distinct items.
 <!-- END GENERATED: QUALITY_OBSERVATIONS -->
+
+## 4. Session 3 Desktop Optimization Limitations (`v0.2.0`)
+
+- **Single-replicate exploratory trials (`n=1`):** Every configuration in `benchmarks/processed/optimization_ab.csv` was recorded under active Windows desktop memory pressure (`S3`) as a single 2-turn diagnostic run (`n=1`) rather than multi-start controlled replicates (`n>=3`), and results are kept strictly separate from `S1` and `S2`.
+- **Host UI + launcher verification:** `ui_e2e_verification.json` verifies local chat server startup, `--no-webui` suppression, Turn 1 generation telemetry, and HTTP slot cancellation latency (`n=1`), not multi-user throughput.

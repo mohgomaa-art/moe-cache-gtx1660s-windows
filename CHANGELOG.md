@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 - 2026-12-15
+
+- Archived Session 3 desktop-load before/after optimization and ablation logs (`12` 2-turn `llama-server` runs + `1` live Web UI slot-cancel trace) in `benchmarks/raw/opt_*/run-1/` and `benchmarks/MANIFEST.md`.
+- Extended `scripts/extract.py` with `benchmarks/schemas/optimization_ab.schema.json`, outputting isolated `benchmarks/processed/optimization_ab.csv` and `benchmarks/processed/ui_e2e_verification.json`.
+- Added deterministic Figure 8 (`f8-before-after-optimization.png` / `.svg` via `figures/src/components/F8BeforeAfterOptimization.tsx`), inspected and logged in `figures/QA.md`, with numeric parity checked across all 9 PNG+SVG pairs.
+- Added [`docs/before-after-optimization.md`](docs/before-after-optimization.md) and regenerated `OPTIMIZATION_SUMMARY`, `OPTIMIZATION_TABLE`, and `UI_E2E_VERIFICATION` blocks across repository documentation via `scripts/generate_docs_tables.py`.
+
 ## v0.1.0 - 2026-12-15
 
 - Initial public-ready private release (`moe-cache-gtx1660s-windows`).

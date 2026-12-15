@@ -17,7 +17,7 @@ python scripts/generate_docs_tables.py
 # 4. Run Python unit and schema tests
 python -m pytest -v tests/
 
-# 5. Typecheck, render all 8 PNG+SVG figures, and assert numeric parity (tol <= 0.01)
+# 5. Typecheck, render all 9 PNG+SVG figures (F1-F8 + social preview), and assert numeric parity (tol <= 0.01)
 npm ci
 npx tsc --noEmit
 npm run figures

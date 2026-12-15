@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "Dynamic Expert Caching vs Static Placement for Qwen3-30B-A3B on a GTX 1660 SUPER (Windows, llama.cpp b13269): A Reproducible Measurement Study"
 message: "If you cite this measurement study or raw log dataset, please use the metadata below."
 type: dataset
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-15
 license: CC-BY-4.0
 repository-code: "https://github.com/mohgomaa-art/moe-cache-gtx1660s-windows"

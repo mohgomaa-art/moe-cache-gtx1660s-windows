@@ -122,6 +122,21 @@ moe-cache-gtx1660s-windows/
   tests/                 # Pytest verification suite
 ```
 
+## Before vs After Desktop Optimization (`v0.2.0`, Session 3)
+
+Isolated `n=1` two-turn `llama-server` trials under active desktop memory load (`32K` / `64K` context, kept strictly separate from Session 1/2 controlled runs; full table and rejected ablations in [`docs/before-after-optimization.md`](docs/before-after-optimization.md)):
+
+![Figure 8. Before vs after desktop optimization](figures/png/f8-before-after-optimization.png)
+
+<!-- BEGIN GENERATED: OPTIMIZATION_SUMMARY -->
+- **Before vs After pinned 32K (`q4_0/q4_0`, desktop load, `n=1`):** `MEASURED (n=1)` disabling Windows direct I/O (`DIRECT_IO=0`, cache `3072 -> 2560 MiB`) raised Turn 1 cold decode from `4.88` to `18.52` tok/s (`DERIVED` `3.80x`) and Turn 2 warm decode from `9.72` to `18.41` tok/s (`DERIVED` `1.89x`), eliminated `8354.19` MiB of `DirectIO` reads, increased free VRAM headroom from `169` to `929` MiB (`+760 MiB`), and lowered system commit from `26.00` to `23.69` GiB. (`DIRECT_IO=1` baseline measured `3.83` / `11.76` tok/s across T1/T2.)
+- **Tuned runtime flags (`opt_dio0_32k_q4q4_fastflags`, `n=1`):** `MEASURED (n=1)` with `-b 1024 -ub 512 -tb 12 --prio 2 --poll 100`, Turn 2 decode reached `19.55` tok/s (`T1 16.08` tok/s) with `1008 MiB` free VRAM (`23.40` GiB commit).
+- **Low-RAM `-lm mmap` mode (`opt_dio0_noreg_32k_q4q4`, `n=1`):** `MEASURED (n=1)` avoiding duplicate heap buffer copies cut Windows commit charge to `19.54` GiB (`DERIVED` `6.46` GiB lower than Before) and server load time to `8.32 s`, achieving `17.48` / `14.89` tok/s (T1/T2).
+- **Higher KV precision and 64K headroom (`n=1`):** `MEASURED (n=1)` `32K q8_0/q8_0` (`cache=2560`) reached `21.98` tok/s Turn 2 decode (`205 MiB` free VRAM); `64K q4_0/q4_0` (`cache=2048`) reached `18.91` tok/s Turn 2 decode with `561 MiB` free VRAM inside `6144 MiB`.
+- **Rejected ablations (`MEASURED n=1`):** Setting `--moe-cache-cpu-share 0.0` (`IN_GRAPH` path) slowed model load to `52.46 s` and raised small-batch uploads to `40713.26` MiB (`DERIVED` `7.03x` vs `5789.85` MiB); `q5_0/q4_0` KV triggered a FlashAttention fallback warning (`fa_fallback_warn=1`, Turn 2 `4.21` tok/s); `iq4_nl/iq4_nl` slowed Turn 2 to `3.38` tok/s; `--spec-type ngram-cache --cache-reuse 256` stalled load to `71.15 s` and Turn 1 to `5.79` tok/s.
+- **Web UI + `llama-server` host E2E (`benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log`):** `MEASURED (n=1)` `--no-webui` active (`webui_disabled=True`), slot context `32768`, FlashAttention fallback `False`, Turn 1 (`301` tokens) `17.51` tok/s (`pp 4.97` tok/s), and server cancel latency `39.0 ms` (task `327`).
+<!-- END GENERATED: OPTIMIZATION_SUMMARY -->
+
 ## Limitations and Safety Note
 
 - **Incomplete M1 replication due to stop directive:** Controlled M1d (`n=3`), M1e (`n=3`), and M1c (`-ncmoe 48..40`, `r=5`) completed before benchmarking was halted at the user's request. Planned `n=5` server cache sweeps (`1024..3584`), isolated `8K` vs `16K` at `cache 3072`, `-ncmoe 39..24` at `r=5`, and `llama-perplexity` (`IQ3_XXS` vs `Q3_K_M`) were **not** executed (`NOT VERIFIED`).

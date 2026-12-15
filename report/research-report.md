@@ -66,6 +66,7 @@ Detailed command-line flags, slot timing parsers, `typeperf` counter capture, an
 ![Figure 5. Measured GPU MoE cache points](../figures/png/f5-cache-sweep.png)
 ![Figure 6. Peak GPU VRAM and headroom](../figures/png/f6-vram-headroom.png)
 ![Figure 7. Context comparison and cold-vs-warm latency](../figures/png/f7-context-and-cold-warm.png)
+![Figure 8. Before vs after desktop optimization](../figures/png/f8-before-after-optimization.png)
 
 <!-- BEGIN GENERATED: KEY_FINDINGS -->
 - **Dynamic MoE cache vs CPU-only (prompt 1 warm, `n=3` restarts):** `MEASURED (3)` decode speed rose from `11.60 +/- 0.27` tok/s (`--cpu-moe`, `8K`) to `32.88 +/- 0.87` tok/s (`--moe-cache-mib 3584 --moe-cache-cpu-share 0.95`, peak VRAM `4970 MiB`, `997 MiB` free); `DERIVED` speedup `2.83x` on this single prompt.
@@ -78,6 +79,19 @@ Detailed command-line flags, slot timing parsers, `typeperf` counter capture, an
 
 Full numeric tables and prompt-level outputs appear in [`results.md`](results.md).
 
+### 6.2 Session 3: Before vs After Desktop Optimization (`v0.2.0`, `n=1`)
+
+Under active Windows desktop usage (`32K` and `64K` context, isolated from `S1` and `S2`), disabling implicit direct I/O (`LLAMA_ARG_DIRECT_IO=0`), tuning GPU cache ceilings (`2560 MiB` at `32K`, `2048 MiB` at `64K`), and comparing `-lm mmap` vs rejected ablations (`cpu_share=0.0`, `q5_0/q4_0`, `iq4_nl/iq4_nl`, `ngram-cache`) produced the following measured single-trial outcomes (full dataset in [`../docs/before-after-optimization.md`](../docs/before-after-optimization.md)):
+
+<!-- BEGIN GENERATED: OPTIMIZATION_SUMMARY -->
+- **Before vs After pinned 32K (`q4_0/q4_0`, desktop load, `n=1`):** `MEASURED (n=1)` disabling Windows direct I/O (`DIRECT_IO=0`, cache `3072 -> 2560 MiB`) raised Turn 1 cold decode from `4.88` to `18.52` tok/s (`DERIVED` `3.80x`) and Turn 2 warm decode from `9.72` to `18.41` tok/s (`DERIVED` `1.89x`), eliminated `8354.19` MiB of `DirectIO` reads, increased free VRAM headroom from `169` to `929` MiB (`+760 MiB`), and lowered system commit from `26.00` to `23.69` GiB. (`DIRECT_IO=1` baseline measured `3.83` / `11.76` tok/s across T1/T2.)
+- **Tuned runtime flags (`opt_dio0_32k_q4q4_fastflags`, `n=1`):** `MEASURED (n=1)` with `-b 1024 -ub 512 -tb 12 --prio 2 --poll 100`, Turn 2 decode reached `19.55` tok/s (`T1 16.08` tok/s) with `1008 MiB` free VRAM (`23.40` GiB commit).
+- **Low-RAM `-lm mmap` mode (`opt_dio0_noreg_32k_q4q4`, `n=1`):** `MEASURED (n=1)` avoiding duplicate heap buffer copies cut Windows commit charge to `19.54` GiB (`DERIVED` `6.46` GiB lower than Before) and server load time to `8.32 s`, achieving `17.48` / `14.89` tok/s (T1/T2).
+- **Higher KV precision and 64K headroom (`n=1`):** `MEASURED (n=1)` `32K q8_0/q8_0` (`cache=2560`) reached `21.98` tok/s Turn 2 decode (`205 MiB` free VRAM); `64K q4_0/q4_0` (`cache=2048`) reached `18.91` tok/s Turn 2 decode with `561 MiB` free VRAM inside `6144 MiB`.
+- **Rejected ablations (`MEASURED n=1`):** Setting `--moe-cache-cpu-share 0.0` (`IN_GRAPH` path) slowed model load to `52.46 s` and raised small-batch uploads to `40713.26` MiB (`DERIVED` `7.03x` vs `5789.85` MiB); `q5_0/q4_0` KV triggered a FlashAttention fallback warning (`fa_fallback_warn=1`, Turn 2 `4.21` tok/s); `iq4_nl/iq4_nl` slowed Turn 2 to `3.38` tok/s; `--spec-type ngram-cache --cache-reuse 256` stalled load to `71.15 s` and Turn 1 to `5.79` tok/s.
+- **Web UI + `llama-server` host E2E (`benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log`):** `MEASURED (n=1)` `--no-webui` active (`webui_disabled=True`), slot context `32768`, FlashAttention fallback `False`, Turn 1 (`301` tokens) `17.51` tok/s (`pp 4.97` tok/s), and server cancel latency `39.0 ms` (task `327`).
+<!-- END GENERATED: OPTIMIZATION_SUMMARY -->
+
 ---
 
 ## 7. Discussion: Demonstrated vs Suggested vs Unknown vs Needs Replication
@@ -85,7 +99,7 @@ Full numeric tables and prompt-level outputs appear in [`results.md`](results.md
 | Epistemic Category | Specific Items from This Study |
 | :--- | :--- |
 | **Demonstrated (`MEASURED`, `n>=3`)** | (1) On `M1e` prompt 1 (`n=3`), warm `--cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95` outpaces warm `--cpu-moe` without cache; (2) cold prompt-1 start exhibits large latency mean and variance compared to post-warmup prompt 1 with `cache_n <= 1`; (3) in `M1c` partial (`-ncmoe 48..40`, `r=5`), `nvidia-smi` peak VRAM rises linearly as experts move to GPU; (4) in `M1d` (`n=3`), `typeperf` per-process Shared GPU stayed flat at `-ncmoe 26` while `pp512` remained `118.0-169.3` tok/s. |
-| **Suggested (`n=1..2` exploratory `S1`)** | In 5-prompt `8K` server sessions, `cache 3584` (`n=2`) and `cache 1536` (`n=1`) decode faster than static `-ncmoe 32` (`n=1`), and `16K` with `cache 3072` (`n=1`) runs without immediate CUDA error. |
+| **Suggested (`n=1..2` exploratory `S1` / `S3`)** | In 5-prompt `8K` `S1` server sessions, `cache 3584` (`n=2`) and `cache 1536` (`n=1`) decode faster than static `-ncmoe 32` (`n=1`), and `16K` with `cache 3072` (`n=1`) runs without immediate CUDA error. In `S3` desktop-load `n=1` trials, setting `LLAMA_ARG_DIRECT_IO=0` with trimmed GPU cache (`2560`/`2048 MiB`) avoids `DirectIO` stalls and preserves VRAM headroom at `32K`/`64K`. |
 | **Unknown (`UNVERIFIED` / Halted)** | (1) Exact cause of Session 1's `-ncmoe 26` drop (`46.59` tok/s, possibly higher pre-run desktop GPU allocation of `436-639 MiB`); (2) isolated `8K` vs `16K` effect at matched `cache 3072`; (3) intermediate cache curve shape (`1024, 2048, 2560, 3072 MiB`); (4) perplexity difference (`IQ3_XXS` vs `Q3_K_M` vs non-abliterated `IQ3_XXS`); (5) Arabic/coding quality degradation across quantizations. |
 | **Needs Replication** | Full `n>=5` randomized cache sweep (`0..3584 MiB`), matched `8K/16K` `3072 MiB` trials, controlled desktop-VRAM stress tests (`436+ MiB` pre-occupied VRAM) with `typeperf` to reproduce or refute the Session 1 `-ncmoe 26` cliff, and multi-system Windows/Linux comparison. |
 
