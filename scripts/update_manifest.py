@@ -35,9 +35,18 @@ def count_expected_rows() -> dict[str, int]:
     return counts
 
 
+def count_expected_opt_rows() -> int:
+    count = 0
+    for cfg_dir in sorted(p for p in RAW_ROOT.iterdir() if p.is_dir() and p.name.startswith("opt_")):
+        if (cfg_dir / "run-1" / "metrics.json").is_file():
+            count += 1
+    return count
+
+
 def update_manifest() -> None:
     expected = count_expected_rows()
     total_expected = sum(expected.values())
+    expected_opt = count_expected_opt_rows()
 
     marker = "## 4. Repository `benchmarks/raw/` Inventory (M1 Controlled + M0 Scrubbed Prior Logs)"
     base = MANIFEST_PATH.read_text(encoding="utf-8")
@@ -53,7 +62,9 @@ def update_manifest() -> None:
         "",
         "Note on M1 scope: Controlled M1d (`cliff_ncmoe_28`, `cliff_ncmoe_26`, `n=3`), M1e (`cold` vs `warm`, `n=3`), and M1c partial (`bench_ncmoe_48` through `bench_ncmoe_40`, `r=5`) completed before the user directed stopping further benchmarking (`stop benshmarking we have already enough to note`). Remaining planned runs (M1a `n=5` server matrix, M1b isolated `8K` vs `16K` at `cache 3072`, remaining M1c points `39..24`, and M1f `llama-perplexity`) were not executed and remain unmeasured or `n=1`/`n=2` from Session 1 exploratory logs.",
         "",
-        f"Expected `benchmarks/processed/runs.csv` total rows: `{total_expected}` across `{len(expected)}` series.",
+        f"Note on Session 3 (`v0.2.0` Optimization Before/After Extension): `{expected_opt}` complete two-turn desktop-load optimization benchmarks (`~9.5 GiB` free physical RAM) plus `1` post-optimization live UI cancellation verification log (`opt_ui_cancel_32k_q4`) are stored under `benchmarks/raw/opt_*/run-1/` and extracted strictly separately into `benchmarks/processed/optimization_ab.csv` and `benchmarks/processed/ui_e2e_verification.json`.",
+        "",
+        f"Expected `benchmarks/processed/runs.csv` total rows: `{total_expected}` across `{len(expected)}` series. Expected `benchmarks/processed/optimization_ab.csv` rows: `{expected_opt}`.",
         "",
         "### 4.1 Series Row Contract",
         "",

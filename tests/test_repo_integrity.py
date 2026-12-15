@@ -85,6 +85,7 @@ def test_generated_markdown_blocks_are_in_sync() -> None:
         REPO_ROOT / "report" / "limitations.md",
         REPO_ROOT / "docs" / "hardware.md",
         REPO_ROOT / "docs" / "hr-kfs-audit.md",
+        REPO_ROOT / "docs" / "before-after-optimization.md",
     ]
     for path in files:
         txt = path.read_text(encoding="utf-8")

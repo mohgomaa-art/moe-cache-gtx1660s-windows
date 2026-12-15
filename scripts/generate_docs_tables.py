@@ -34,6 +34,22 @@ def load_hr_kfs() -> dict[str, Any]:
     return json.loads((PROC / "hr_kfs_audit.json").read_text(encoding="utf-8"))
 
 
+def load_opt_ab() -> list[dict[str, str]]:
+    with open(PROC / "optimization_ab.csv", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_ui_e2e() -> dict[str, Any]:
+    return json.loads((PROC / "ui_e2e_verification.json").read_text(encoding="utf-8"))
+
+
+def _opt_row(rows: list[dict[str, str]], cfg: str) -> dict[str, str]:
+    for r in rows:
+        if r["config"] == cfg:
+            return r
+    raise KeyError(f"Missing opt config: {cfg}")
+
+
 def load_quality_obs() -> dict[str, Any]:
     return json.loads((PROC / "quality_observations.json").read_text(encoding="utf-8"))
 
@@ -173,6 +189,77 @@ def build_blocks() -> dict[str, str]:
         f"- **Python docstring inconsistency observed:** `{qobs['python_docstring_duplicate_line']}` doctest example expected `1` while the function body returned `None` for `< 2` distinct items.",
     ])
 
+    opt = load_opt_ab()
+    ui = load_ui_e2e()
+
+    b_auto = _opt_row(opt, "opt_32k_q4q4_s95_auto_dio")
+    b_dio1 = _opt_row(opt, "opt_32k_q4q4_s95_dio1")
+    a_pin = _opt_row(opt, "opt_dio0_pin_32k_q4q4")
+    a_fast = _opt_row(opt, "opt_dio0_32k_q4q4_fastflags")
+    a_mmap = _opt_row(opt, "opt_dio0_noreg_32k_q4q4")
+    a_q8 = _opt_row(opt, "opt_dio0_pin_32k_q8q8")
+    a_64k = _opt_row(opt, "opt_dio0_pin_64k_q4q4")
+    r_s00 = _opt_row(opt, "opt_dio0_s00_32k_q4q4")
+    r_q5 = _opt_row(opt, "opt_32k_q5q4_s95")
+    r_iq4 = _opt_row(opt, "opt_32k_iq4nl_s95")
+    r_ng = _opt_row(opt, "opt_dio0_32k_q4q4_ngram_reuse")
+
+    t1_b, t1_a = float(b_auto["t1_tg_tok_s"]), float(a_pin["t1_tg_tok_s"])
+    t2_b, t2_a = float(b_auto["t2_tg_tok_s"]), float(a_pin["t2_tg_tok_s"])
+    vf_b, vf_a = int(float(b_auto["vram_free_mib"])), int(float(a_pin["vram_free_mib"]))
+    cb, ca, cm = float(b_auto["commit_used_gb"]), float(a_pin["commit_used_gb"]), float(a_mmap["commit_used_gb"])
+    up_pin, up_s00 = float(a_pin["moe_uploaded_small_mib"]), float(r_s00["moe_uploaded_small_mib"])
+
+    opt_summary = "\n".join(
+        [
+            f"- **Before vs After pinned 32K (`q4_0/q4_0`, desktop load, `n=1`):** `MEASURED (n=1)` disabling Windows direct I/O (`DIRECT_IO=0`, cache `3072 -> 2560 MiB`) raised Turn 1 cold decode from `{t1_b:.2f}` to `{t1_a:.2f}` tok/s (`DERIVED` `{t1_a / t1_b:.2f}x`) and Turn 2 warm decode from `{t2_b:.2f}` to `{t2_a:.2f}` tok/s (`DERIVED` `{t2_a / t2_b:.2f}x`), eliminated `{float(b_auto['direct_io_read_mib']):.2f}` MiB of `DirectIO` reads, increased free VRAM headroom from `{vf_b}` to `{vf_a}` MiB (`+{vf_a - vf_b} MiB`), and lowered system commit from `{cb:.2f}` to `{ca:.2f}` GiB. (`DIRECT_IO=1` baseline measured `{float(b_dio1['t1_tg_tok_s']):.2f}` / `{float(b_dio1['t2_tg_tok_s']):.2f}` tok/s across T1/T2.)",
+            f"- **Tuned runtime flags (`opt_dio0_32k_q4q4_fastflags`, `n=1`):** `MEASURED (n=1)` with `-b 1024 -ub 512 -tb 12 --prio 2 --poll 100`, Turn 2 decode reached `{float(a_fast['t2_tg_tok_s']):.2f}` tok/s (`T1 {float(a_fast['t1_tg_tok_s']):.2f}` tok/s) with `{int(float(a_fast['vram_free_mib']))} MiB` free VRAM (`{float(a_fast['commit_used_gb']):.2f}` GiB commit).",
+            f"- **Low-RAM `-lm mmap` mode (`opt_dio0_noreg_32k_q4q4`, `n=1`):** `MEASURED (n=1)` avoiding duplicate heap buffer copies cut Windows commit charge to `{cm:.2f}` GiB (`DERIVED` `{cb - cm:.2f}` GiB lower than Before) and server load time to `{float(a_mmap['load_s']):.2f} s`, achieving `{float(a_mmap['t1_tg_tok_s']):.2f}` / `{float(a_mmap['t2_tg_tok_s']):.2f}` tok/s (T1/T2).",
+            f"- **Higher KV precision and 64K headroom (`n=1`):** `MEASURED (n=1)` `32K q8_0/q8_0` (`cache=2560`) reached `{float(a_q8['t2_tg_tok_s']):.2f}` tok/s Turn 2 decode (`{int(float(a_q8['vram_free_mib']))} MiB` free VRAM); `64K q4_0/q4_0` (`cache=2048`) reached `{float(a_64k['t2_tg_tok_s']):.2f}` tok/s Turn 2 decode with `{int(float(a_64k['vram_free_mib']))} MiB` free VRAM inside `6144 MiB`.",
+            f"- **Rejected ablations (`MEASURED n=1`):** Setting `--moe-cache-cpu-share 0.0` (`IN_GRAPH` path) slowed model load to `{float(r_s00['load_s']):.2f} s` and raised small-batch uploads to `{up_s00:.2f}` MiB (`DERIVED` `{up_s00 / up_pin:.2f}x` vs `{up_pin:.2f}` MiB); `q5_0/q4_0` KV triggered a FlashAttention fallback warning (`fa_fallback_warn={r_q5['fa_fallback_warn']}`, Turn 2 `{float(r_q5['t2_tg_tok_s']):.2f}` tok/s); `iq4_nl/iq4_nl` slowed Turn 2 to `{float(r_iq4['t2_tg_tok_s']):.2f}` tok/s; `--spec-type ngram-cache --cache-reuse 256` stalled load to `{float(r_ng['load_s']):.2f} s` and Turn 1 to `{float(r_ng['t1_tg_tok_s']):.2f}` tok/s.",
+            f"- **Web UI + `llama-server` host E2E (`{ui['source_file']}`):** `MEASURED (n=1)` `--no-webui` active (`webui_disabled={ui['webui_disabled']}`), slot context `{ui['n_ctx_slot']}`, FlashAttention fallback `{ui['fa_fallback_warn']}`, Turn 1 (`{ui['turn1_eval_tokens']}` tokens) `{ui['turn1_tg_tok_s']:.2f}` tok/s (`pp {ui['turn1_pp_tok_s']:.2f}` tok/s), and server cancel latency `{ui['cancel_latency_ms']:.1f} ms` (task `{ui['cancel_task_id']}`).",
+        ]
+    )
+
+    order = {"before": 0, "before_diagnostic": 1, "after": 2, "after_default": 3, "after_low_ram": 4, "rejected_ablation": 5}
+    opt_sorted = sorted(opt, key=lambda r: (order.get(r["phase_label"], 9), r["config"]))
+    opt_lines = [
+        "| Config | Phase | Ctx | KV | Cache (MiB) | Direct IO | Load | Load (s) | T1 pp | T1 tg | T2 pp | T2 tg | Hit (%) | Upload (MiB) | Commit (GiB) | VRAM Free (MiB) | FA Drop |",
+        "| :--- | :--- | ---: | :--- | ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
+    ]
+    for r in opt_sorted:
+        opt_lines.append(
+            "| `{config}` | `{phase}` | {ctx} | `{kv}` | {cache} | `{dio}` | `{lm}` | {ls} | {t1pp} | {t1tg} | {t2pp} | {t2tg} | {hit} | {up} | {com} | {vf} | {fa} |".format(
+                config=r["config"],
+                phase=r["phase_label"],
+                ctx=r["context"],
+                kv=r["kv_type"],
+                cache=r["cache_mib"],
+                dio=r["direct_io_active"],
+                lm=r["load_mode"],
+                ls=r["load_s"] or "NA",
+                t1pp=r["t1_pp_tok_s"] or "NA",
+                t1tg=r["t1_tg_tok_s"] or "NA",
+                t2pp=r["t2_pp_tok_s"] or "NA",
+                t2tg=r["t2_tg_tok_s"] or "NA",
+                hit=r["moe_hit_rate_small_pct"] or "NA",
+                up=r["moe_uploaded_small_mib"] or "NA",
+                com=r["commit_used_gb"] or "NA",
+                vf=r["vram_free_mib"] or "NA",
+                fa=r["fa_fallback_warn"] or "0",
+            )
+        )
+
+    ui_lines = [
+        "| Verification Field | Measured Value | Source |",
+        "| :--- | :--- | :--- |",
+        f"| Active `llama-server` slot context | `{ui['n_ctx_slot']}` | `{ui['source_file']}` |",
+        f"| Built-in upstream web UI disabled (`--no-webui`) | `{ui['webui_disabled']}` | `{ui['source_file']}` |",
+        f"| FlashAttention fallback warning | `{ui['fa_fallback_warn']}` | `{ui['source_file']}` |",
+        f"| Live Turn 1 prefill / decode (`{ui['turn1_eval_tokens']}` tokens) | `{ui['turn1_pp_tok_s']:.2f}` / `{ui['turn1_tg_tok_s']:.2f}` tok/s | `{ui['source_file']}` |",
+        f"| Slot cancellation latency (task `{ui['cancel_task_id']}`) | `{ui['cancel_latency_ms']:.1f} ms` | `{ui['source_file']}` |",
+    ]
+
     return {
         "README_SUMMARY": readme_summary,
         "HARDWARE_SPEC": hardware_block,
@@ -182,6 +269,9 @@ def build_blocks() -> dict[str, str]:
         "DISCREPANCY_TABLE": discrepancy_block,
         "HR_KFS_TABLE": hr_kfs_block,
         "QUALITY_OBSERVATIONS": quality_block,
+        "OPTIMIZATION_SUMMARY": opt_summary,
+        "OPTIMIZATION_TABLE": "\n".join(opt_lines),
+        "UI_E2E_VERIFICATION": "\n".join(ui_lines),
     }
 
 
@@ -212,6 +302,7 @@ def main() -> None:
         REPO_ROOT / "report" / "limitations.md",
         REPO_ROOT / "docs" / "hardware.md",
         REPO_ROOT / "docs" / "hr-kfs-audit.md",
+        REPO_ROOT / "docs" / "before-after-optimization.md",
     ]
     updated = inject_blocks(blocks, targets)
     print(f"Generated documentation blocks across {len(targets)} target files ({updated} modified).")

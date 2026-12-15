@@ -66,6 +66,35 @@ SUMMARY_COLUMNS = [
     "temp_mean",
 ]
 
+OPT_AB_COLUMNS = [
+    "config",
+    "group",
+    "phase_label",
+    "context",
+    "kv_type",
+    "cache_mib",
+    "cpu_share",
+    "load_mode",
+    "direct_io_env",
+    "direct_io_active",
+    "batch_ubatch",
+    "threads_tb",
+    "load_s",
+    "t1_pp_tok_s",
+    "t1_tg_tok_s",
+    "t2_pp_tok_s",
+    "t2_tg_tok_s",
+    "moe_hit_rate_small_pct",
+    "moe_uploaded_small_mib",
+    "direct_io_read_mib",
+    "fa_fallback_warn",
+    "pinned_mib",
+    "free_ram_gb",
+    "commit_used_gb",
+    "vram_used_mib",
+    "vram_free_mib",
+]
+
 
 def parse_bench_jsonl(text: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """Parse llama-bench JSONL lines into (pp512_record, tg128_record)."""
@@ -505,7 +534,101 @@ def extract_all(
             json.dumps(obs, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
+    extract_optimization_ab(raw_root, processed_root)
     return run_rows, prompt_rows, summary_rows
+
+
+def extract_optimization_ab(raw_root: Path = RAW_ROOT, processed_root: Path = PROCESSED_ROOT) -> list[dict[str, Any]]:
+    """Extract Session 3 Before/After desktop-load runs and live UI cancel log cleanly."""
+    opt_rows: list[dict[str, Any]] = []
+    for cfg_dir in sorted(p for p in raw_root.iterdir() if p.is_dir() and p.name.startswith("opt_")):
+        run_dir = cfg_dir / "run-1"
+        meta_path = run_dir / "metrics.json"
+        log_path = run_dir / "server_stderr.log"
+        if not meta_path.is_file() or not log_path.is_file():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        txt = log_path.read_text(encoding="utf-8", errors="replace")
+        parsed = parse_server_stderr_timings(txt)
+        prompts = parsed["prompts"]
+        if len(prompts) < 2:
+            continue
+
+        dio_m = re.search(r"direct I/O (on|off)", txt)
+        dio_read_m = re.search(r"llama_moe_cache: direct I/O: ([0-9.]+) MiB read", txt)
+        hit_small_m = re.search(
+            r"llama_moe_cache: ubatch <= 8: hits = \d+, misses = \d+ \(\d+ on the CPU\), hit rate = ([0-9.]+)%, uploaded = ([0-9.]+) MiB",
+            txt,
+        )
+        fa_warn = 1 if "no FlashAttention vector kernel compiled" in txt else 0
+
+        opt_rows.append(
+            {
+                "config": meta["config"],
+                "group": meta["group"],
+                "phase_label": meta["phase_label"],
+                "context": int(meta["context"]),
+                "kv_type": meta["kv_type"],
+                "cache_mib": int(meta["cache_mib"]),
+                "cpu_share": float(meta["cpu_share"]),
+                "load_mode": meta["load_mode"],
+                "direct_io_env": meta["direct_io_env"],
+                "direct_io_active": dio_m.group(1) if dio_m else "unknown",
+                "batch_ubatch": meta["batch_ubatch"],
+                "threads_tb": meta["threads_tb"],
+                "load_s": meta.get("load_s"),
+                "t1_pp_tok_s": prompts[0]["pp_tok_s"],
+                "t1_tg_tok_s": prompts[0]["tg_tok_s"],
+                "t2_pp_tok_s": prompts[1]["pp_tok_s"],
+                "t2_tg_tok_s": prompts[1]["tg_tok_s"],
+                "moe_hit_rate_small_pct": float(hit_small_m.group(1)) if hit_small_m else None,
+                "moe_uploaded_small_mib": float(hit_small_m.group(2)) if hit_small_m else None,
+                "direct_io_read_mib": float(dio_read_m.group(1)) if dio_read_m else None,
+                "fa_fallback_warn": fa_warn,
+                "pinned_mib": parsed["pinned_mib"],
+                "free_ram_gb": meta.get("free_ram_gb"),
+                "commit_used_gb": meta.get("commit_used_gb"),
+                "vram_used_mib": meta.get("vram_used_mib"),
+                "vram_free_mib": meta.get("vram_free_mib"),
+            }
+        )
+
+    if opt_rows:
+        with open(processed_root / "optimization_ab.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=OPT_AB_COLUMNS)
+            w.writeheader()
+            for r in opt_rows:
+                w.writerow({k: fmt_csv_val(r[k]) for k in OPT_AB_COLUMNS})
+
+    ui_log = raw_root / "opt_ui_cancel_32k_q4" / "run-1" / "server_stderr.log"
+    if ui_log.is_file():
+        utxt = ui_log.read_text(encoding="utf-8", errors="replace")
+        uparsed = parse_server_stderr_timings(utxt)
+        ctx_m = re.search(r"n_ctx_slot = (\d+)", utxt)
+        cancel_m = re.search(r"^(\d+\.\d+\.\d+\.\d+)\s+W\s+srv\s+stop: cancel task, id_task = (\d+)", utxt, flags=re.M)
+        rel_after = None
+        cancel_latency_ms = None
+        if cancel_m:
+            tid = cancel_m.group(2)
+            rel_m = re.search(rf"^(\d+\.\d+\.\d+\.\d+)\s+I\s+slot\s+release:.*stop processing", utxt[cancel_m.end():], flags=re.M)
+            if rel_m:
+                rel_after = rel_m.group(1)
+                cancel_latency_ms = round((_log_time_to_seconds(rel_after) - _log_time_to_seconds(cancel_m.group(1))) * 1000.0, 1)
+        p0 = uparsed["prompts"][0] if uparsed["prompts"] else {}
+        ui_info = {
+            "source_file": "benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log",
+            "n_ctx_slot": int(ctx_m.group(1)) if ctx_m else None,
+            "webui_disabled": "The UI is disabled" in utxt,
+            "fa_fallback_warn": "no FlashAttention vector kernel compiled" in utxt,
+            "turn1_eval_tokens": p0.get("eval_tokens"),
+            "turn1_pp_tok_s": p0.get("pp_tok_s"),
+            "turn1_tg_tok_s": p0.get("tg_tok_s"),
+            "cancel_task_id": int(cancel_m.group(2)) if cancel_m else None,
+            "cancel_latency_ms": cancel_latency_ms,
+        }
+        (processed_root / "ui_e2e_verification.json").write_text(json.dumps(ui_info, indent=2) + "\n", encoding="utf-8")
+
+    return opt_rows
 
 
 if __name__ == "__main__":

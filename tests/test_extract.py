@@ -90,3 +90,24 @@ def test_processed_csv_matches_manifest_and_schema() -> None:
         assert int(row["context"]) >= 1
         assert int(row["cache_mib"]) >= 0
         assert int(row["run"]) >= 1
+
+
+def test_optimization_csv_matches_manifest_and_schema() -> None:
+    opt_csv = REPO_ROOT / "benchmarks" / "processed" / "optimization_ab.csv"
+    manifest_text = (REPO_ROOT / "benchmarks" / "MANIFEST.md").read_text(encoding="utf-8")
+    with open(opt_csv, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    exp = update_manifest.count_expected_opt_rows()
+    assert len(rows) == exp
+    assert f"`benchmarks/processed/optimization_ab.csv` rows: `{exp}`" in manifest_text
+
+    schema = json.loads(
+        (REPO_ROOT / "benchmarks" / "schemas" / "optimization_ab.schema.json").read_text(encoding="utf-8")
+    )
+    assert list(rows[0].keys()) == schema["required"]
+    for row in rows:
+        assert row["group"] in schema["properties"]["group"]["enum"]
+        assert row["phase_label"] in schema["properties"]["phase_label"]["enum"]
+        assert float(row["t1_tg_tok_s"]) > 0
+        assert float(row["t2_tg_tok_s"]) > 0
