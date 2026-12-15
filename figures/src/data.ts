@@ -251,3 +251,160 @@ export function byOptConfig(rows: OptRow[], config: string): OptRow {
   if (!found) throw new Error(`Missing config in optimization_ab.csv: ${config}`);
   return found;
 }
+
+export interface S4SummaryRow {
+  config: string;
+  stage: string;
+  n: number;
+  warm_tg_mean: number | null;
+  warm_tg_sd: number | null;
+  warm_tg_ci_lo: number | null;
+  warm_tg_ci_hi: number | null;
+  warm_pp_mean: number | null;
+  warm_pp_sd: number | null;
+  cold_tg_mean: number | null;
+  cold_tg_sd: number | null;
+  cold_pp_mean: number | null;
+  cold_pp_sd: number | null;
+  parity_tg_mean: number | null;
+  parity_tg_sd: number | null;
+  python_tg_mean: number | null;
+  arabic_tg_mean: number | null;
+  long_ctx_pp_mean: number | null;
+  long_ctx_tg_mean: number | null;
+  hit_rate_mean: number | null;
+  hit_rate_sd: number | null;
+  uploaded_mib_mean: number | null;
+  cache_mib_mean: number | null;
+  cpu_share_pct: number | null;
+  bench_pp512_mean: number | null;
+  bench_pp512_sd: number | null;
+  bench_tg128_mean: number | null;
+  bench_tg128_sd: number | null;
+  vram_peak_mean: number | null;
+  vram_free_post_mean: number | null;
+  typeperf_ded_mean: number | null;
+  typeperf_shr_mean: number | null;
+  power_mean_w: number | null;
+  power_peak_w: number | null;
+  gpu_j_per_tok_mean: number | null;
+  gpu_j_per_tok_sd: number | null;
+  gpu_tok_per_w_mean: number | null;
+  rxpci_mean_mbs: number | null;
+  rxpci_peak_mbs: number | null;
+  txpci_mean_mbs: number | null;
+  txpci_peak_mbs: number | null;
+  dio_read_mib_mean: number | null;
+}
+
+export interface H7ReplayRow {
+  cache_mib: number;
+  slots: number;
+  capacity_fraction: number;
+  share: number;
+  replay_skip0_hit_pct: number;
+  replay_skip256_hit_pct: number;
+  live_h3_hit_pct: number | null;
+  upload_gib_per_token: number;
+  cpu_gib_per_token: number;
+}
+
+export interface S4Comparisons {
+  comparisons: {
+    name: string;
+    field: string;
+    arm_a: string;
+    arm_b: string;
+    n_a: number;
+    n_b: number;
+    mean_a: number;
+    sd_a: number;
+    ci95_a: [number, number];
+    mean_b: number;
+    sd_b: number;
+    ci95_b: [number, number];
+    cohen_d: number;
+    ratio: number;
+    ratio_ci95: [number, number];
+    verdict: string;
+  }[];
+  h3_curve: {
+    all_points: [number, number][];
+    r2_linear_all: number;
+    pre_cliff_r2_linear: number;
+    pre_cliff_second_differences: number[];
+  };
+}
+
+export function loadS4Summary(): S4SummaryRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 's4_summary.csv'));
+  return records.map((r) => ({
+    config: r.config,
+    stage: r.stage,
+    n: Number(r.n),
+    warm_tg_mean: numOrNull(r.warm_tg_mean),
+    warm_tg_sd: numOrNull(r.warm_tg_sd),
+    warm_tg_ci_lo: numOrNull(r.warm_tg_ci_lo),
+    warm_tg_ci_hi: numOrNull(r.warm_tg_ci_hi),
+    warm_pp_mean: numOrNull(r.warm_pp_mean),
+    warm_pp_sd: numOrNull(r.warm_pp_sd),
+    cold_tg_mean: numOrNull(r.cold_tg_mean),
+    cold_tg_sd: numOrNull(r.cold_tg_sd),
+    cold_pp_mean: numOrNull(r.cold_pp_mean),
+    cold_pp_sd: numOrNull(r.cold_pp_sd),
+    parity_tg_mean: numOrNull(r.parity_tg_mean),
+    parity_tg_sd: numOrNull(r.parity_tg_sd),
+    python_tg_mean: numOrNull(r.python_tg_mean),
+    arabic_tg_mean: numOrNull(r.arabic_tg_mean),
+    long_ctx_pp_mean: numOrNull(r.long_ctx_pp_mean),
+    long_ctx_tg_mean: numOrNull(r.long_ctx_tg_mean),
+    hit_rate_mean: numOrNull(r.hit_rate_mean),
+    hit_rate_sd: numOrNull(r.hit_rate_sd),
+    uploaded_mib_mean: numOrNull(r.uploaded_mib_mean),
+    cache_mib_mean: numOrNull(r.cache_mib_mean),
+    cpu_share_pct: numOrNull(r.cpu_share_pct),
+    bench_pp512_mean: numOrNull(r.bench_pp512_mean),
+    bench_pp512_sd: numOrNull(r.bench_pp512_sd),
+    bench_tg128_mean: numOrNull(r.bench_tg128_mean),
+    bench_tg128_sd: numOrNull(r.bench_tg128_sd),
+    vram_peak_mean: numOrNull(r.vram_peak_mean),
+    vram_free_post_mean: numOrNull(r.vram_free_post_mean),
+    typeperf_ded_mean: numOrNull(r.typeperf_ded_mean),
+    typeperf_shr_mean: numOrNull(r.typeperf_shr_mean),
+    power_mean_w: numOrNull(r.power_mean_w),
+    power_peak_w: numOrNull(r.power_peak_w),
+    gpu_j_per_tok_mean: numOrNull(r.gpu_j_per_tok_mean),
+    gpu_j_per_tok_sd: numOrNull(r.gpu_j_per_tok_sd),
+    gpu_tok_per_w_mean: numOrNull(r.gpu_tok_per_w_mean),
+    rxpci_mean_mbs: numOrNull(r.rxpci_mean_mbs),
+    rxpci_peak_mbs: numOrNull(r.rxpci_peak_mbs),
+    txpci_mean_mbs: numOrNull(r.txpci_mean_mbs),
+    txpci_peak_mbs: numOrNull(r.txpci_peak_mbs),
+    dio_read_mib_mean: numOrNull(r.dio_read_mib_mean),
+  }));
+}
+
+export function loadH7Replay(): H7ReplayRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 'h7_trace_replay.csv'));
+  return records.map((r) => ({
+    cache_mib: Number(r.cache_mib),
+    slots: Number(r.slots),
+    capacity_fraction: Number(r.capacity_fraction),
+    share: Number(r.share),
+    replay_skip0_hit_pct: Number(r.replay_skip0_hit_pct),
+    replay_skip256_hit_pct: Number(r.replay_skip256_hit_pct),
+    live_h3_hit_pct: numOrNull(r.live_h3_hit_pct),
+    upload_gib_per_token: Number(r.upload_gib_per_token),
+    cpu_gib_per_token: Number(r.cpu_gib_per_token),
+  }));
+}
+
+export function loadS4Comparisons(): S4Comparisons {
+  return JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 's4_comparisons.json'), 'utf8')) as S4Comparisons;
+}
+
+export function byS4Config(rows: S4SummaryRow[], config: string): S4SummaryRow {
+  const found = rows.find((r) => r.config === config);
+  if (!found) throw new Error(`Missing config in s4_summary.csv: ${config}`);
+  return found;
+}

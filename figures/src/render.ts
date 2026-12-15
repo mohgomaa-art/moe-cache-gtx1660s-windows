@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { loadOptimizationAB, loadRuns, loadSummary, loadSystemFacts } from './data.js';
+import { loadH7Replay, loadOptimizationAB, loadRuns, loadS4Comparisons, loadS4Summary, loadSummary, loadSystemFacts } from './data.js';
 import { F8BeforeAfterOptimization } from './components/F8BeforeAfterOptimization.js';
 import { F1Hardware } from './components/F1Hardware.js';
 import { F2RuntimeMethod } from './components/F2RuntimeMethod.js';
@@ -13,6 +13,8 @@ import { F4NcmoeSweep } from './components/F4NcmoeSweep.js';
 import { F5CacheSweep } from './components/F5CacheSweep.js';
 import { F6VramHeadroom } from './components/F6VramHeadroom.js';
 import { F7ContextColdWarm } from './components/F7ContextColdWarm.js';
+import { F9CacheSaturation } from './components/F9CacheSaturation.js';
+import { F10ContextSharePower } from './components/F10ContextSharePower.js';
 import { SocialPreview } from './components/SocialPreview.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +41,9 @@ function main() {
   const runs = loadRuns();
   const facts = loadSystemFacts();
   const optRows = loadOptimizationAB();
+  const s4Summary = loadS4Summary();
+  const h7Replay = loadH7Replay();
+  const s4Comp = loadS4Comparisons();
   const serverRuns = summary.filter((r) => r.source === 'server');
 
   const specs: { name: string; element: React.ReactElement }[] = [
@@ -50,6 +55,8 @@ function main() {
     { name: 'f6-vram-headroom', element: React.createElement(F6VramHeadroom, { summary, facts }) },
     { name: 'f7-context-and-cold-warm', element: React.createElement(F7ContextColdWarm, { summary, runs }) },
     { name: 'f8-before-after-optimization', element: React.createElement(F8BeforeAfterOptimization, { optRows }) },
+    { name: 'f9-cache-saturation-and-replay', element: React.createElement(F9CacheSaturation, { s4Summary, h7Replay, s4Comp }) },
+    { name: 'f10-context-share-power-pcie', element: React.createElement(F10ContextSharePower, { s4Summary, s4Comp }) },
     { name: 'social-preview', element: React.createElement(SocialPreview, { summary, facts }) },
   ];
 

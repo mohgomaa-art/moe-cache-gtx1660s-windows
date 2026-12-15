@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadOptimizationAB, loadSummary, loadSystemFacts } from './data.js';
+import { loadH7Replay, loadOptimizationAB, loadS4Summary, loadSummary, loadSystemFacts } from './data.js';
 import { THEME } from './theme.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +23,8 @@ function main() {
   const summary = loadSummary();
   const facts = loadSystemFacts() as unknown as Record<string, unknown>;
   const optRows = loadOptimizationAB();
+  const s4Summary = loadS4Summary();
+  const h7Replay = loadH7Replay();
 
   const lookup = new Map<string, number>();
   for (const row of summary) {
@@ -41,6 +43,25 @@ function main() {
       }
     }
   }
+  for (const row of s4Summary) {
+    for (const field of [
+      'warm_tg_mean', 'warm_pp_mean', 'cold_tg_mean', 'cold_pp_mean',
+      'long_ctx_tg_mean', 'hit_rate_mean', 'power_mean_w', 'gpu_j_per_tok_mean',
+      'rxpci_mean_mbs', 'txpci_mean_mbs', 'typeperf_shr_mean',
+    ] as const) {
+      const val = row[field];
+      if (typeof val === 'number') {
+        lookup.set(`s4.${row.config}.${field}`, val);
+      }
+    }
+  }
+  for (const row of h7Replay) {
+    lookup.set(`h7.${row.cache_mib}.replay_skip0_hit_pct`, row.replay_skip0_hit_pct);
+    lookup.set(`h7.${row.cache_mib}.replay_skip256_hit_pct`, row.replay_skip256_hit_pct);
+    if (typeof row.live_h3_hit_pct === 'number') {
+      lookup.set(`h7.${row.cache_mib}.live_h3_hit_pct`, row.live_h3_hit_pct);
+    }
+  }
   for (const [k, v] of Object.entries(facts)) {
     if (typeof v === 'number') {
       lookup.set(`facts.${k}`, v);
@@ -56,6 +77,8 @@ function main() {
     ['f6-vram-headroom', THEME.width, THEME.height],
     ['f7-context-and-cold-warm', THEME.width, THEME.height],
     ['f8-before-after-optimization', THEME.width, THEME.height],
+    ['f9-cache-saturation-and-replay', THEME.width, THEME.height],
+    ['f10-context-share-power-pcie', THEME.width, THEME.height],
     ['social-preview', THEME.socialWidth, THEME.socialHeight],
   ];
 
@@ -86,9 +109,9 @@ function main() {
       assert.ok(titleMatch[1].length <= 80, `${name}.svg title too long: ${titleMatch[1].length}`);
     }
 
-    // Enforce alert color #B42318 strictly limited to F4 cliff annotation
-    if (name !== 'f4-ncmoe-sweep') {
-      assert.equal(svg.includes(THEME.colors.alert), false, `${name}.svg uses alert red outside F4`);
+    // Enforce alert color #B42318 strictly limited to cliff / WDDM spill annotations (F4 and F9)
+    if (name !== 'f4-ncmoe-sweep' && name !== 'f9-cache-saturation-and-replay') {
+      assert.equal(svg.includes(THEME.colors.alert), false, `${name}.svg uses alert red outside F4/F9`);
     }
 
     // Check every plotted data-verify-key value against summary.csv / system_facts.json (tolerance 0.01)
