@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadSummary, loadSystemFacts } from './data.js';
+import { loadOptimizationAB, loadSummary, loadSystemFacts } from './data.js';
 import { THEME } from './theme.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +22,7 @@ function readPngDimensions(pngPath: string): { width: number; height: number } {
 function main() {
   const summary = loadSummary();
   const facts = loadSystemFacts() as unknown as Record<string, unknown>;
+  const optRows = loadOptimizationAB();
 
   const lookup = new Map<string, number>();
   for (const row of summary) {
@@ -29,6 +30,14 @@ function main() {
       const val = row[field];
       if (typeof val === 'number') {
         lookup.set(`${row.config}.${field}`, val);
+      }
+    }
+  }
+  for (const row of optRows) {
+    for (const field of ['load_s', 't1_tg_tok_s', 't2_tg_tok_s', 'commit_used_gb', 'vram_free_mib', 'moe_uploaded_small_mib'] as const) {
+      const val = row[field];
+      if (typeof val === 'number') {
+        lookup.set(`opt.${row.config}.${field}`, val);
       }
     }
   }
@@ -46,6 +55,7 @@ function main() {
     ['f5-cache-sweep', THEME.width, THEME.height],
     ['f6-vram-headroom', THEME.width, THEME.height],
     ['f7-context-and-cold-warm', THEME.width, THEME.height],
+    ['f8-before-after-optimization', THEME.width, THEME.height],
     ['social-preview', THEME.socialWidth, THEME.socialHeight],
   ];
 

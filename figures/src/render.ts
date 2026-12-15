@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { loadRuns, loadSummary, loadSystemFacts } from './data.js';
+import { loadOptimizationAB, loadRuns, loadSummary, loadSystemFacts } from './data.js';
+import { F8BeforeAfterOptimization } from './components/F8BeforeAfterOptimization.js';
 import { F1Hardware } from './components/F1Hardware.js';
 import { F2RuntimeMethod } from './components/F2RuntimeMethod.js';
 import { F3DecodeThroughput } from './components/F3DecodeThroughput.js';
@@ -37,6 +38,7 @@ function main() {
   const summary = loadSummary();
   const runs = loadRuns();
   const facts = loadSystemFacts();
+  const optRows = loadOptimizationAB();
   const serverRuns = summary.filter((r) => r.source === 'server');
 
   const specs: { name: string; element: React.ReactElement }[] = [
@@ -47,6 +49,7 @@ function main() {
     { name: 'f5-cache-sweep', element: React.createElement(F5CacheSweep, { summary }) },
     { name: 'f6-vram-headroom', element: React.createElement(F6VramHeadroom, { summary, facts }) },
     { name: 'f7-context-and-cold-warm', element: React.createElement(F7ContextColdWarm, { summary, runs }) },
+    { name: 'f8-before-after-optimization', element: React.createElement(F8BeforeAfterOptimization, { optRows }) },
     { name: 'social-preview', element: React.createElement(SocialPreview, { summary, facts }) },
   ];
 

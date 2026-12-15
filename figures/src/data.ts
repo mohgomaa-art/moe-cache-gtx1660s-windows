@@ -179,8 +179,75 @@ export function loadSystemFacts(): SystemFacts {
   return JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 'system_facts.json'), 'utf8')) as SystemFacts;
 }
 
+export interface OptRow {
+  config: string;
+  group: string;
+  phase_label: string;
+  context: number;
+  kv_type: string;
+  cache_mib: number;
+  cpu_share: number;
+  load_mode: string;
+  direct_io_env: string;
+  direct_io_active: string;
+  batch_ubatch: string;
+  threads_tb: string;
+  load_s: number | null;
+  t1_pp_tok_s: number | null;
+  t1_tg_tok_s: number | null;
+  t2_pp_tok_s: number | null;
+  t2_tg_tok_s: number | null;
+  moe_hit_rate_small_pct: number | null;
+  moe_uploaded_small_mib: number | null;
+  direct_io_read_mib: number | null;
+  fa_fallback_warn: number | null;
+  pinned_mib: number | null;
+  free_ram_gb: number | null;
+  commit_used_gb: number | null;
+  vram_used_mib: number | null;
+  vram_free_mib: number | null;
+}
+
+export function loadOptimizationAB(): OptRow[] {
+  const records = parseCsvRecords(path.join(PROCESSED_DIR, 'optimization_ab.csv'));
+  return records.map((r) => ({
+    config: r.config,
+    group: r.group,
+    phase_label: r.phase_label,
+    context: Number(r.context),
+    kv_type: r.kv_type,
+    cache_mib: Number(r.cache_mib),
+    cpu_share: Number(r.cpu_share),
+    load_mode: r.load_mode,
+    direct_io_env: r.direct_io_env,
+    direct_io_active: r.direct_io_active,
+    batch_ubatch: r.batch_ubatch,
+    threads_tb: r.threads_tb,
+    load_s: numOrNull(r.load_s),
+    t1_pp_tok_s: numOrNull(r.t1_pp_tok_s),
+    t1_tg_tok_s: numOrNull(r.t1_tg_tok_s),
+    t2_pp_tok_s: numOrNull(r.t2_pp_tok_s),
+    t2_tg_tok_s: numOrNull(r.t2_tg_tok_s),
+    moe_hit_rate_small_pct: numOrNull(r.moe_hit_rate_small_pct),
+    moe_uploaded_small_mib: numOrNull(r.moe_uploaded_small_mib),
+    direct_io_read_mib: numOrNull(r.direct_io_read_mib),
+    fa_fallback_warn: numOrNull(r.fa_fallback_warn),
+    pinned_mib: numOrNull(r.pinned_mib),
+    free_ram_gb: numOrNull(r.free_ram_gb),
+    commit_used_gb: numOrNull(r.commit_used_gb),
+    vram_used_mib: numOrNull(r.vram_used_mib),
+    vram_free_mib: numOrNull(r.vram_free_mib),
+  }));
+}
+
 export function byConfig(rows: SummaryRow[], config: string): SummaryRow {
   const found = rows.find((r) => r.config === config);
   if (!found) throw new Error(`Missing config in summary.csv: ${config}`);
+  return found;
+}
+
+export function byOptConfig(rows: OptRow[], config: string): OptRow {
+  const found = rows.find((r) => r.config === config);
+  if (!found) throw new Error(`Missing config in optimization_ab.csv: ${config}`);
   return found;
 }
