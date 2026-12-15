@@ -1,0 +1,18 @@
+{
+  "config": "opt_dio0_32k_q4q4_ngram_reuse",
+  "group": "lv4_160_120",
+  "phase_label": "rejected_ablation",
+  "context": 32768,
+  "kv_type": "q4_0/q4_0",
+  "cache_mib": 2560,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "0",
+  "batch_ubatch": "512/256",
+  "threads_tb": "6/6",
+  "load_s": 71.15,
+  "free_ram_gb": 0.47,
+  "commit_used_gb": 23.68,
+  "vram_used_mib": 5080,
+  "vram_free_mib": 887
+}

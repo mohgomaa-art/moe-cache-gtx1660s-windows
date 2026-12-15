@@ -1,0 +1,18 @@
+{
+  "config": "opt_dio0_pin_64k_q4q4",
+  "group": "lv4_160_120",
+  "phase_label": "after",
+  "context": 65536,
+  "kv_type": "q4_0/q4_0",
+  "cache_mib": 2048,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "0",
+  "batch_ubatch": "512/256",
+  "threads_tb": "6/6",
+  "load_s": 18.68,
+  "free_ram_gb": 0.52,
+  "commit_used_gb": 23.85,
+  "vram_used_mib": 5406,
+  "vram_free_mib": 561
+}

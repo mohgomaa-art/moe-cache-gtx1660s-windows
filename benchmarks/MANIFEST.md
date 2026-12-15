@@ -88,11 +88,15 @@ Note: Prebuilt CUDA/llama.cpp executables and DLLs in `D:\llm\bin\` are excluded
 
 ---
 
+---
+
 ## 4. Repository `benchmarks/raw/` Inventory (M1 Controlled + M0 Scrubbed Prior Logs)
 
 Note on M1 scope: Controlled M1d (`cliff_ncmoe_28`, `cliff_ncmoe_26`, `n=3`), M1e (`cold` vs `warm`, `n=3`), and M1c partial (`bench_ncmoe_48` through `bench_ncmoe_40`, `r=5`) completed before the user directed stopping further benchmarking (`stop benshmarking we have already enough to note`). Remaining planned runs (M1a `n=5` server matrix, M1b isolated `8K` vs `16K` at `cache 3072`, remaining M1c points `39..24`, and M1f `llama-perplexity`) were not executed and remain unmeasured or `n=1`/`n=2` from Session 1 exploratory logs.
 
-Expected `benchmarks/processed/runs.csv` total rows: `79` across `30` series.
+Note on Session 3 (`v0.2.0` Optimization Before/After Extension): `12` complete two-turn desktop-load optimization benchmarks (`~9.5 GiB` free physical RAM) plus `1` post-optimization live UI cancellation verification log (`opt_ui_cancel_32k_q4`) are stored under `benchmarks/raw/opt_*/run-1/` and extracted strictly separately into `benchmarks/processed/optimization_ab.csv` and `benchmarks/processed/ui_e2e_verification.json`.
+
+Expected `benchmarks/processed/runs.csv` total rows: `79` across `30` series. Expected `benchmarks/processed/optimization_ab.csv` rows: `12`.
 
 ### 4.1 Series Row Contract
 
@@ -209,6 +213,31 @@ Expected `benchmarks/processed/runs.csv` total rows: `79` across `30` series.
 | `m1e_warm_cpu_moe_8k/run-2/server_stderr.log` | 6482 | `88c806c40024f083744c7b6d4dc579599fe48a071b8237a98268b399d9c0d08e` |
 | `m1e_warm_cpu_moe_8k/run-3/metrics.json` | 2092 | `ecbe0f91128f1fe638cb53825790d582e4966e9c0da5859d0f7ea4a9e3323500` |
 | `m1e_warm_cpu_moe_8k/run-3/server_stderr.log` | 6589 | `5ba054e2b2504186740244c3d5d1a2bbe13d35b3c11e2f50debe7ab1681b1965` |
+| `opt_32k_iq4nl_s95/run-1/metrics.json` | 430 | `2263030a859d9d5e14dc4b224b2a61848f4e3ae00a69b08799a97c054a883de5` |
+| `opt_32k_iq4nl_s95/run-1/server_stderr.log` | 3490 | `e519ff02f277f790e1d22b01e667f048a42e2f9d76fb6d4e75a309403a636e71` |
+| `opt_32k_q4q4_s95_auto_dio/run-1/metrics.json` | 423 | `0246d0c6a396363f31dcadab76aa96ac5da6496db852a0430ff834c49549d861` |
+| `opt_32k_q4q4_s95_auto_dio/run-1/server_stderr.log` | 32948 | `400fa0115eb91d5b17493bfc45ba3df701bec439de9b2848abf609113581afcf` |
+| `opt_32k_q4q4_s95_dio1/run-1/metrics.json` | 416 | `1186bbbe0df070e4e163365d427d640c77bb736f7e17c06323ba907d24d95da8` |
+| `opt_32k_q4q4_s95_dio1/run-1/server_stderr.log` | 32977 | `2a59b0a9210813a93689910f388a5b3ffab1764d20eb232087dd28f37f44d66a` |
+| `opt_32k_q5q4_s95/run-1/metrics.json` | 426 | `0b8fda09bdabaad28fec10c96d7ae0c884a4ccf43b3464545d33d9b1b283cdba` |
+| `opt_32k_q5q4_s95/run-1/server_stderr.log` | 3592 | `5cb78d6af87426bd22db8e543560257423c309d70244ec8a0c2b9484dc2c72ff` |
+| `opt_8k_q8q8_ref/run-1/metrics.json` | 424 | `20b0de652a5305ce6cc8c4c7a6d1797386bf25f2738a94b33e09e375f34706a7` |
+| `opt_8k_q8q8_ref/run-1/server_stderr.log` | 3383 | `1cc8598b3ed30fab15c82e5afd4626017df21180ba8e38aa37d6ddb1ffce6a9b` |
+| `opt_dio0_32k_q4q4_fastflags/run-1/metrics.json` | 431 | `12e7de92daecf9e924176ae0261a0c1401f3cbf5031c1298ad4435b14cc32b77` |
+| `opt_dio0_32k_q4q4_fastflags/run-1/server_stderr.log` | 31980 | `6715fa2213f35ef98f0ba798e34c4c631e09995147c81c9d32ff23e92ab04ae2` |
+| `opt_dio0_32k_q4q4_ngram_reuse/run-1/metrics.json` | 435 | `ce1116bd7c1611a97534dc9ac27dca240ecbc023de30b0ba1370fcfe47753f15` |
+| `opt_dio0_32k_q4q4_ngram_reuse/run-1/server_stderr.log` | 33629 | `0eef469972063e9c5de71c9f734e925e65892de0684f72af32137cb706c75553` |
+| `opt_dio0_noreg_32k_q4q4/run-1/metrics.json` | 424 | `147cc6bf2feea0c2a60f579b6a229d6f45220930b36829a4b5fff2e529f6f5a0` |
+| `opt_dio0_noreg_32k_q4q4/run-1/server_stderr.log` | 31793 | `7d9cd7f935d345c0e6b9be2ca07289d8719bc7a52ba8051feb415f00d91fca0a` |
+| `opt_dio0_pin_32k_q4q4/run-1/metrics.json` | 415 | `63f118d9399e194d841571c3a1012f06ca589a34289cdd1e728f823790761dab` |
+| `opt_dio0_pin_32k_q4q4/run-1/server_stderr.log` | 31977 | `c059e286fe8a2bb406b890183b3e09af9724d49bed19dadcea21b05fc4fd4cf8` |
+| `opt_dio0_pin_32k_q8q8/run-1/metrics.json` | 415 | `4de12720503c9c07d04d177a9a47516090c88b69831e1add7fbfc2bf8b904d9c` |
+| `opt_dio0_pin_32k_q8q8/run-1/server_stderr.log` | 31978 | `d99ef2c6ec857bf0fbdb22b7e02b98774893a7669cb938da7c7204308a61f9b6` |
+| `opt_dio0_pin_64k_q4q4/run-1/metrics.json` | 415 | `c9133767432e2c8d4ffe7d23a93e7996e603ace43f6c7c7e5b487b814974da8b` |
+| `opt_dio0_pin_64k_q4q4/run-1/server_stderr.log` | 32082 | `fd9678b6f6a1a8f277e766ce401e3c22f002c88b1932a791c8db2f379c06bc13` |
+| `opt_dio0_s00_32k_q4q4/run-1/metrics.json` | 425 | `f646f26be4ffcfb715123dc9b1f18d0f4de19d9f82f438ab086e3f68b092f352` |
+| `opt_dio0_s00_32k_q4q4/run-1/server_stderr.log` | 31973 | `fbf5216b12fb899265bc243e9eda402bb9a3b75220c8699741da984b876d490a` |
+| `opt_ui_cancel_32k_q4/run-1/server_stderr.log` | 2980 | `3fe9715505ddc4e0840e08966d410fc0ac88036eb9c7d0b1277f0b2e0aac7c0b` |
 | `prior_bench_sweep_28_24/run-1/bench_sweep_stdout.txt` | 5734 | `cfb1847a0a751c5936abf99b3ccd29276d09e3926a19735d0d7c4bb66af75bca` |
 | `prior_bench_sweep_48_30/run-1/bench_sweep_stdout.txt` | 13190 | `f750045a339935c94461896017a3ea931c66fddab3b6ec503859e067b0f629f3` |
 | `prior_server_cache_1536_8k/run-1/server_stderr.log` | 9204 | `0d830d19102763368a9b059132d5bee97dda06d2fc756ad297eb865d98957b76` |

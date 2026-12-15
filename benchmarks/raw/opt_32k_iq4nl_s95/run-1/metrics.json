@@ -1,0 +1,18 @@
+{
+  "config": "opt_32k_iq4nl_s95",
+  "group": "lv3_128_128",
+  "phase_label": "rejected_ablation",
+  "context": 32768,
+  "kv_type": "iq4_nl/iq4_nl",
+  "cache_mib": 3072,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "unset",
+  "batch_ubatch": "512/256",
+  "threads_tb": "6/6",
+  "load_s": null,
+  "free_ram_gb": null,
+  "commit_used_gb": null,
+  "vram_used_mib": null,
+  "vram_free_mib": null
+}

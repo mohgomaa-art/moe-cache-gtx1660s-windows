@@ -1,0 +1,11 @@
+{
+  "source_file": "benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log",
+  "n_ctx_slot": 32768,
+  "webui_disabled": true,
+  "fa_fallback_warn": false,
+  "turn1_eval_tokens": 301,
+  "turn1_pp_tok_s": 4.97,
+  "turn1_tg_tok_s": 17.51,
+  "cancel_task_id": 327,
+  "cancel_latency_ms": 39.0
+}

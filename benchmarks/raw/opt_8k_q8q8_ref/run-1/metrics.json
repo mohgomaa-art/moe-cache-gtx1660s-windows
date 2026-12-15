@@ -1,0 +1,18 @@
+{
+  "config": "opt_8k_q8q8_ref",
+  "group": "lv3_128_128",
+  "phase_label": "before_diagnostic",
+  "context": 8192,
+  "kv_type": "q8_0/q8_0",
+  "cache_mib": 3584,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "unset",
+  "batch_ubatch": "512/256",
+  "threads_tb": "6/6",
+  "load_s": 27.21,
+  "free_ram_gb": 1.56,
+  "commit_used_gb": 22.81,
+  "vram_used_mib": 5443,
+  "vram_free_mib": 524
+}

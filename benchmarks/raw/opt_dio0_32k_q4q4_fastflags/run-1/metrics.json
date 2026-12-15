@@ -1,0 +1,18 @@
+{
+  "config": "opt_dio0_32k_q4q4_fastflags",
+  "group": "lv4_160_120",
+  "phase_label": "after_default",
+  "context": 32768,
+  "kv_type": "q4_0/q4_0",
+  "cache_mib": 2560,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "0",
+  "batch_ubatch": "1024/512",
+  "threads_tb": "6/12",
+  "load_s": 18.32,
+  "free_ram_gb": 0.57,
+  "commit_used_gb": 23.4,
+  "vram_used_mib": 4959,
+  "vram_free_mib": 1008
+}

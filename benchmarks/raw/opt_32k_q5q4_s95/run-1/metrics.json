@@ -1,0 +1,18 @@
+{
+  "config": "opt_32k_q5q4_s95",
+  "group": "lv3_128_128",
+  "phase_label": "rejected_ablation",
+  "context": 32768,
+  "kv_type": "q5_0/q4_0",
+  "cache_mib": 3072,
+  "cpu_share": 0.95,
+  "load_mode": "auto",
+  "direct_io_env": "unset",
+  "batch_ubatch": "512/256",
+  "threads_tb": "6/6",
+  "load_s": 37.98,
+  "free_ram_gb": 1.07,
+  "commit_used_gb": 22.82,
+  "vram_used_mib": 5468,
+  "vram_free_mib": 499
+}
