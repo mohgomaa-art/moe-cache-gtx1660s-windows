@@ -28,3 +28,17 @@ All server multi-prompt runs used the exact 5 prompts:
 ## 3. Excluded Artifacts (`M1g`)
 
 Three Session 1 refusal/non-refusal diagnostic files (`ablit_stderr.log`, `ablit_stdout.log`, `abliterated_check.json`) and one interactive chat UI lifecycle log (`ui_llama_server.log`) remain excluded from `benchmarks/raw/` and are never loaded by `extract.py`.
+
+
+## 4. Session 4 Controlled Protocol (`v0.3.0`, `n=3`)
+
+All `H1`–`H9` and `S3_dio` (`73` runs) were collected using isolated restarts with `-lv 4 -np 1 --fit off`, `CTRL_C_EVENT` console teardown so `llama-server.exe` runs its destructor and flushes `llama_moe_cache: ubatch <= 8` hit rates, 1 Hz `nvidia-smi dmon -s pucvmet`, and per-process `typeperf` GPU counters (`Dedicated Usage` and `Shared Usage`).
+
+- **`H1` Token-length parity:** Fixed `128`-token `ignore_eos=True` (`parity_128`) alongside variable-length `en_math`, `python_code`, and `arabic_med` prompts (`temp=0.0`, `seed=42`).
+- **`H3` Saturation curve:** Sweeps `--moe-cache-mib` from `512` to `4608 MiB` at `8K q8_0` (`share=0.95`, `n=3`).
+- **`H6` Isolated context sweep:** Holds `cache=2048 MiB`, `q4_0/q4_0` KV constant across `4K..64K` (`n=3`) to isolate context size without altering cache capacity.
+- **`H7` Offline ClassLRU trace replay:** Captures `route.trace` (`51,700` layer records) using `LLAMA_MOE_TRACE=1` (`n=1`) and replays across `512..5120 MiB` via `scripts/trace_replay.py`.
+- **`H8` `-ncmoe 28 vs 26` (`n=3`):** Controlled `llama-bench -r 5` restarts with `nvidia-smi dmon` PCIe RX/TX + `typeperf` Dedicated/Shared usage.
+- **`H9` CPU spill share (`n=3`):** Sweeps `--moe-cache-cpu-share` `{0.00, 0.50, 0.95, 0.99}` at `cache=3584 MiB`, `8K q8_0`.
+- **`S3_dio` (`n=3`):** Controlled `32K q4_0`, `cache=2560` comparison of `GGML_CUDA_DIRECT_IO=0` vs `1`.
+- **`M1f` Objective perplexity:** `llama-perplexity.exe` over `20` chunks of WikiText-2 (`corpus_bytes = 1,256,449`, `ctx=512`, `cache=2560`) for the locally stored `IQ3_XXS` GGUF.

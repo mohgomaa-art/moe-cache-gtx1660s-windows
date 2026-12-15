@@ -5,11 +5,12 @@
 > **Scope and Attribution Notice:** This is an empirical engineering measurement study of existing runtime features already shipped in upstream `llama.cpp` (`--cpu-moe`, `--n-cpu-moe`, `--moe-cache-mib`, `--moe-cache-cpu-share`). Dynamic expert caching was **not** invented or modified by this repository. The study is not peer reviewed, and all results apply solely to the single Windows 11 workstation and software build tested here.
 
 <!-- BEGIN GENERATED: README_SUMMARY -->
-On one Windows 11 workstation (Intel Core i5-11400F, 2x8 GB DDR4-3200 dual channel, NVIDIA GeForce GTX 1660 SUPER 6144 MiB, `llama.cpp` `b13269`), enabling dynamic GPU MoE caching (`--cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95`) reached `MEASURED (n=3)` 32.88 +/- 0.87 tok/s warm decode on prompt 1 (`en_math`, `cache_n <= 1`) versus 11.60 +/- 0.27 tok/s without cache (`DERIVED`: 2.83x on that workload). Across Session 1 5-prompt `llama-server` runs, token-weighted decode rose from 9.78 tok/s (`n=1`, cold prompt 1) and 15.70 tok/s (`-ncmoe 32`, `n=1`) to 29.14 +/- 0.59 tok/s (`n=2`). Session 2 controlled `typeperf` checks at `-ncmoe 26` (`n=3`) measured 135.32 +/- 29.42 tok/s prefill with `90.0 MiB` peak Shared GPU usage, leaving the earlier Session 1 `-ncmoe 26` prefill drop (`46.59 tok/s`, `-60.4%` vs `28`) with **cause unconfirmed**.
+On one Windows 11 workstation (Intel Core i5-11400F, 2x8 GB DDR4-3200 dual channel, NVIDIA GeForce GTX 1660 SUPER 6144 MiB, `llama.cpp` `b13269`), controlled Session 4 experiments (`H1`, `n=3`, `8K q8_0`, `-lv 4 --fit off`) measured `33.86 +/- 0.40` tok/s warm decode with `--cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95` versus `11.10 +/- 0.29` tok/s with `--cpu-moe` alone (`DERIVED` `3.051x`, `95% CI [2.844, 3.274]`; matched `128`-token `parity_128` `2.663x` `[2.216, 3.201]`). Across the `H3` cache sweep (`512..4608 MiB`, `n=3`), throughput peaked at `4096 MiB` (`35.74` tok/s, `pre_cliff_r2=0.9743`) before colliding with WDDM saturation at `4608 MiB` (`-25.3%` decode, `-77.7%` prefill, `typeperf Shared` rising `+491 MiB`), while `M1f` WikiText-2 perplexity measured `PPL = 9.3818 +/- 0.3852` on `IQ3_XXS`.
 <!-- END GENERATED: README_SUMMARY -->
 
 ## Main Figure
 
+![Cache saturation curve and offline trace replay](figures/png/f9-cache-saturation-and-replay.png)
 ![Decode throughput by placement across llama-bench and llama-server runs](figures/png/f3-decode-throughput.png)
 
 ## Hardware
@@ -28,12 +29,12 @@ Measurements were collected on a single hardware and software configuration (`D:
 ## Key Findings
 
 <!-- BEGIN GENERATED: KEY_FINDINGS -->
-- **Dynamic MoE cache vs CPU-only (prompt 1 warm, `n=3` restarts):** `MEASURED (3)` decode speed rose from `11.60 +/- 0.27` tok/s (`--cpu-moe`, `8K`) to `32.88 +/- 0.87` tok/s (`--moe-cache-mib 3584 --moe-cache-cpu-share 0.95`, peak VRAM `4970 MiB`, `997 MiB` free); `DERIVED` speedup `2.83x` on this single prompt.
-- **Cold vs warm server session (`M1e`, `n=3` restarts):** `MEASURED (3)` at `cache 3584` `8K`, prompt 1 wall time dropped from `36.17 +/- 18.24s` (`pp 4.59 +/- 2.90` tok/s) when cold to `15.09 +/- 0.40s` (`pp 60.19 +/- 2.43` tok/s) after one distinct warm-up turn (`cache_n <= 1`). At `--cpu-moe` (`cache=0`), cold wall time was `61.90 +/- 16.63s` vs `45.12 +/- 1.04s` warm.
-- **Cliff attribution at `-ncmoe 26` (`M1d`, `n=3` with 1 Hz `typeperf`):** Session 1 exploratory `llama-bench` (`r=3`) dropped in prefill from `117.55 +/- 20.90` tok/s (`-ncmoe 28`) to `46.59 +/- 3.12` tok/s (`-ncmoe 26`, `DERIVED` `-60.4%`). Session 2 controlled `M1d` (`n=3`) did not reproduce the drop (`pp512 135.32 +/- 29.42` tok/s; `tg128 21.59 +/- 1.34` tok/s; peak VRAM `5919 MiB`; `typeperf` Shared GPU `90.0 MiB` vs `111.3 MiB` at `N=28`). **Classification:** `cause unconfirmed` (`WDDM demotion` NOT observed by `typeperf`).
-- **Linear VRAM scaling in `-ncmoe 48..40` (`M1c` partial, `r=5`):** `MEASURED (r=5)` peak `nvidia-smi` VRAM grew monotonically from `1107 MiB` (`N=48`, `4860 MiB` free) to `2949 MiB` (`N=40`, `3018 MiB` free), while decode increased from `11.20 +/- 0.63` to `14.55 +/- 0.93` tok/s.
-- **Windows `mmap` auto-pinning ceiling observed in `server_stderr.log`:** `MEASURED` / log-observed (`prior_server_cache_3584_8k/run-2`): `pin: pinned 3969.00 of 10584.00 MiB of mmap'd weights`, consistent with `SOURCE-DOC` (`docs/moe-cache.md`) Windows pinning limits (`RAM/2 - 4 GiB`).
-- **Session 1 5-prompt `llama-server` series (low-`n` exploratory):** `MEASURED (n=1)` at `-ncmoe 32` (`8K`) was `15.70` tok/s decode; `cache 1536` (`n=1`) `23.79` tok/s; `cache 3584` (`n=2`) `29.14 +/- 0.59` tok/s; `16K` with `cache 3072` (`n=1`) `26.62` tok/s (`UNVERIFIED` context isolation because `8K+3072` control and `M1a` `n=5` sweeps were halted per user instruction).
+- **Dynamic MoE cache vs CPU-only (`M1e` prompt 1 warm, `n=3` restarts):** `MEASURED (3)` decode speed rose from `11.60 +/- 0.27` tok/s (`--cpu-moe`, `8K`) to `32.88 +/- 0.87` tok/s (`--moe-cache-mib 3584 --moe-cache-cpu-share 0.95`, sampled peak VRAM `5033 MiB`, `934 MiB` free); `DERIVED` `2.83x`. Generation-length caveat: `m1e_warm_cache_3584_8k` stopped on EOS at `471` tokens while `m1e_warm_cpu_moe_8k` hit `max_tokens=512`; Session 4 `H1` controlled `ignore_eos=True` (`parity_128`, `n=3`) removes this confound (`31.42` vs `11.80` tok/s, ratio `2.663x` `95% CI [2.216, 3.201]`).
+- **Cold vs warm server session (`M1e`, `n=3` paired restarts):** `MEASURED (3)` at `cache 3584` `8K`, prompt 1 wall time dropped from `36.17 +/- 18.24s` (`pp 4.59 +/- 2.90` tok/s) when cold to `15.09 +/- 0.40s` (`pp 60.19 +/- 2.43` tok/s). Paired prefill gain is statistically reliable (`+55.61` tok/s, `95% CI [51.44, 59.78]`, `excludes_zero=True`), whereas paired wall-time difference reflects cold SSD/standby variance (`+21.08 s`, `95% CI [-23.25, 65.40]`, `excludes_zero=False`).
+- **Cliff attribution at `-ncmoe 26` (`M1d` + `H8` `n=3` with 1 Hz `typeperf`):** Session 1 exploratory `llama-bench` (`r=3`) dropped in prefill from `117.55 +/- 20.90` (`N=28`) to `46.59 +/- 3.12` tok/s (`N=26`). Session 2 `M1d` (`n=3`) stayed fast (`135.32 +/- 29.42` tok/s, `Shared GPU 90.0 MiB`, `cause unconfirmed`). Session 4 `H8` (`n=3`) directly reproduced the threshold dependency on initial desktop VRAM: runs 1–2 (`pre_vram 231-244 MiB`) scored `pp512 170.00` and `169.05` tok/s (`Shared 90 MiB`), whereas run 3 (`pre_vram 256 MiB`) dropped `-24.4%` to `128.15` tok/s while `typeperf Shared Usage` rose from `90` to `154 MiB` and `txpci` jumped to `1569.4 MB/s` (`WDDM demotion observed` under tighter headroom).
+- **Monotonic VRAM growth in `-ncmoe 48..40` (`M1c` partial, `r=5`):** `MEASURED (r=5)` peak `nvidia-smi` VRAM grew monotonically from `1107 MiB` (`N=48`, `4860 MiB` free) to `2949 MiB` (`N=40`, `3018 MiB` free), while decode increased from `11.20 +/- 0.63` to `14.55 +/- 0.93` tok/s (exact linear fit is evaluated separately in `H3`).
+- **Windows `mmap` auto-pinning ceiling observed in `server_stderr.log`:** `MEASURED` (`-lv 4` stderr): `llama.cpp` requested `pin: pinning 4014.73 MiB` (matching `RAM/2 - 4 GiB = 4014.08 MiB` to `0.02%`) and succeeded on `3969.00 of 10584.00 MiB` (`-1.14%` below request).
+- **Session 1 5-prompt `llama-server` series (superseded by Session 4 `H1..H9`):** `MEASURED (n=1)` `-ncmoe 32` `8K` (`15.70` tok/s), `cache 1536` (`23.79`), `cache 3584` (`n=2`, `29.14`), `16K cache 3072` (`26.62`, confounded); all context and cache curves are now closed cleanly in Session 4 (`n=3`).
 <!-- END GENERATED: KEY_FINDINGS -->
 
 ## Comparison Table
@@ -69,10 +70,10 @@ All rows below are generated directly from `benchmarks/processed/summary.csv`. S
 | `bench_ncmoe_48` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 84.52 +/- 35.68 | 11.20 +/- 0.63 | 1107 | NA | 119.9 |
 | `cliff_ncmoe_26` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 135.32 +/- 29.42 | 21.59 +/- 1.34 | 5919 | 90.0 | 51.1 |
 | `cliff_ncmoe_28` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 105.23 +/- 15.62 | 18.55 +/- 0.21 | 5764 | 111.3 | 103.8 |
-| `m1e_cold_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `cold` | 3 | 4.59 +/- 2.90 | 25.18 +/- 2.30 | 4959 | NA | 36.2 |
-| `m1e_cold_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `cold` | 3 | 7.80 +/- 6.93 | 10.57 +/- 0.68 | 1352 | NA | 61.9 |
-| `m1e_warm_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `warm` | 3 | 60.19 +/- 2.43 | 32.88 +/- 0.87 | 4970 | NA | 15.1 |
-| `m1e_warm_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `warm` | 3 | 45.56 +/- 1.97 | 11.60 +/- 0.27 | 1350 | NA | 45.1 |
+| `m1e_cold_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `cold` | 3 | 4.59 +/- 2.90 | 25.18 +/- 2.30 | 5033 | NA | 36.2 |
+| `m1e_cold_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `cold` | 3 | 7.80 +/- 6.93 | 10.57 +/- 0.68 | 1405 | NA | 61.9 |
+| `m1e_warm_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `warm` | 3 | 60.19 +/- 2.43 | 32.88 +/- 0.87 | 5033 | NA | 15.1 |
+| `m1e_warm_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `warm` | 3 | 45.56 +/- 1.97 | 11.60 +/- 0.27 | 1405 | NA | 45.1 |
 <!-- END GENERATED: SUMMARY_TABLE -->
 
 ## Method
@@ -122,6 +123,24 @@ moe-cache-gtx1660s-windows/
   tests/                 # Pytest verification suite
 ```
 
+## Controlled Empirical Closure (`v0.3.0`, Session 4, `n=3`)
+
+Seventy-three controlled experiments (`H1`–`H9` and `S3 DIRECT_IO`) plus `M1f` WikiText-2 perplexity close the earlier M1 gaps with 1 Hz `nvidia-smi dmon`, `typeperf`, and graceful `-lv 4` `llama_moe_cache` exit stats (`docs/session4-closure.md`):
+
+![Figure 9. Cache saturation cliff and trace replay](figures/png/f9-cache-saturation-and-replay.png)
+![Figure 10. Context isolation, cpu-share PCIe RX, power, and DIRECT_IO](figures/png/f10-context-share-power-pcie.png)
+
+<!-- BEGIN GENERATED: S4_KEY_FINDINGS -->
+<!-- END GENERATED: S4_KEY_FINDINGS -->
+
+### Formal Comparisons (`95% CI`) and `M1f` Perplexity
+
+<!-- BEGIN GENERATED: S4_COMPARISONS_TABLE -->
+<!-- END GENERATED: S4_COMPARISONS_TABLE -->
+
+<!-- BEGIN GENERATED: PERPLEXITY_TABLE -->
+<!-- END GENERATED: PERPLEXITY_TABLE -->
+
 ## Before vs After Desktop Optimization (`v0.2.0`, Session 3)
 
 Isolated `n=1` two-turn `llama-server` trials under active desktop memory load (`32K` / `64K` context, kept strictly separate from Session 1/2 controlled runs; full table and rejected ablations in [`docs/before-after-optimization.md`](docs/before-after-optimization.md)):
@@ -139,9 +158,9 @@ Isolated `n=1` two-turn `llama-server` trials under active desktop memory load (
 
 ## Limitations and Safety Note
 
-- **Incomplete M1 replication due to stop directive:** Controlled M1d (`n=3`), M1e (`n=3`), and M1c (`-ncmoe 48..40`, `r=5`) completed before benchmarking was halted at the user's request. Planned `n=5` server cache sweeps (`1024..3584`), isolated `8K` vs `16K` at `cache 3072`, `-ncmoe 39..24` at `r=5`, and `llama-perplexity` (`IQ3_XXS` vs `Q3_K_M`) were **not** executed (`NOT VERIFIED`).
-- **Cliff cause unconfirmed:** The Session 1 `-ncmoe 26` prefill drop did not reproduce under clean Session 2 idle VRAM (`typeperf` Shared GPU remained flat). PageFile deltas do not measure GPU shared memory.
-- **Output quality and non-generalization:** Five prompts do not constitute a quality benchmark, and single-machine numbers do not generalize beyond this hardware/driver/build combination. Specific `IQ3_XXS` Arabic lexical artifacts are logged in [`report/limitations.md`](report/limitations.md).
+- **Scope and replicated vs open cells:** Controlled `S4` (`73` runs, `n=3`), `H7` offline replay (`51,700` layer accesses), and `M1f` WikiText-2 perplexity on `IQ3_XXS` close the cache curve (`512..4608 MiB`), `4K..64K` context isolation (`cache=2048 q4_0`), `cpu-share` sweep (`0.00..0.99`), `S3` `DIRECT_IO` (`n=3`), and `H8` WDDM threshold dependency (`N=26`). Cross-quantization perplexity (`IQ3_XXS` vs `Q3_K_M` and non-abliterated `IQ3_XXS`) remains `UNVERIFIED` locally (other GGUFs not downloaded), and `H5` reports GPU board energy only (CPU/DRAM rail unmeasured).
+- **WDDM cliff causality:** At both `H3` `4608 MiB` (`+491 MiB` `typeperf Shared`, `txpci 13.7x`) and `H8` `-ncmoe 26` run 3 (`pre_vram 256 MiB`, `Shared 90 -> 154 MiB`), WDDM shared-memory demotion is directly confirmed by `typeperf` when free VRAM tightens below hardware/driver margin. PageFile deltas do not measure GPU shared memory.
+- **Output quality and non-generalization:** Five prompts do not constitute a capability benchmark, and single-machine numbers do not generalize beyond this hardware/driver/build combination. Specific `IQ3_XXS` Arabic lexical artifacts are logged in [`report/limitations.md`](report/limitations.md).
 - **Safety note:** The tested model is a third-party abliterated derivative (`huihui-ai` / `mradermacher`). This repository reports systems performance and benchmark instrumentation only, claims nothing regarding refusal rates, and provides no guidance on misuse.
 
 ## Related Work

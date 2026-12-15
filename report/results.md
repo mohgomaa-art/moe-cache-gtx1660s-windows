@@ -33,10 +33,10 @@ All values in this file are generated directly from `benchmarks/processed/summar
 | `bench_ncmoe_48` | `bench` | `S2` | 640 | 0 | `warm` | 5 | 84.52 +/- 35.68 | 11.20 +/- 0.63 | 1107 | NA | 119.9 |
 | `cliff_ncmoe_26` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 135.32 +/- 29.42 | 21.59 +/- 1.34 | 5919 | 90.0 | 51.1 |
 | `cliff_ncmoe_28` | `bench` | `S2` | 640 | 0 | `warm` | 3 | 105.23 +/- 15.62 | 18.55 +/- 0.21 | 5764 | 111.3 | 103.8 |
-| `m1e_cold_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `cold` | 3 | 4.59 +/- 2.90 | 25.18 +/- 2.30 | 4959 | NA | 36.2 |
-| `m1e_cold_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `cold` | 3 | 7.80 +/- 6.93 | 10.57 +/- 0.68 | 1352 | NA | 61.9 |
-| `m1e_warm_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `warm` | 3 | 60.19 +/- 2.43 | 32.88 +/- 0.87 | 4970 | NA | 15.1 |
-| `m1e_warm_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `warm` | 3 | 45.56 +/- 1.97 | 11.60 +/- 0.27 | 1350 | NA | 45.1 |
+| `m1e_cold_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `cold` | 3 | 4.59 +/- 2.90 | 25.18 +/- 2.30 | 5033 | NA | 36.2 |
+| `m1e_cold_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `cold` | 3 | 7.80 +/- 6.93 | 10.57 +/- 0.68 | 1405 | NA | 61.9 |
+| `m1e_warm_cache_3584_8k` | `server` | `S2` | 8192 | 3584 | `warm` | 3 | 60.19 +/- 2.43 | 32.88 +/- 0.87 | 5033 | NA | 15.1 |
+| `m1e_warm_cpu_moe_8k` | `server` | `S2` | 8192 | 0 | `warm` | 3 | 45.56 +/- 1.97 | 11.60 +/- 0.27 | 1405 | NA | 45.1 |
 <!-- END GENERATED: SUMMARY_TABLE -->
 
 ## 2. Session 1 vs Session 2 Discrepancy Audit (>20% Flag)
@@ -141,3 +141,25 @@ All metrics below originate exclusively from `benchmarks/processed/optimization_
 | Live Turn 1 prefill / decode (`301` tokens) | `4.97` / `17.51` tok/s | `benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log` |
 | Slot cancellation latency (task `327`) | `39.0 ms` | `benchmarks/raw/opt_ui_cancel_32k_q4/run-1/server_stderr.log` |
 <!-- END GENERATED: UI_E2E_VERIFICATION -->
+
+## 5. Session 4 Controlled Empirical Closure (`v0.3.0`, `n=3`)
+
+All values below originate from `benchmarks/processed/{s4_summary.csv,s4_comparisons.json,h7_trace_replay.csv,perplexity.csv}` (isolated controlled trials, `n=3` per condition except `H7` `n=1` trace capture and `M1f` `20`-chunk WikiText-2 run; see [`../docs/session4-closure.md`](../docs/session4-closure.md)).
+
+### 5.1 Formal Comparisons (`s4_comparisons.json`)
+
+<!-- BEGIN GENERATED: S4_COMPARISONS_TABLE -->
+<!-- END GENERATED: S4_COMPARISONS_TABLE -->
+
+### 5.2 Condition Summary (`s4_summary.csv`)
+
+<!-- BEGIN GENERATED: S4_SUMMARY_TABLE -->
+<!-- END GENERATED: S4_SUMMARY_TABLE -->
+
+### 5.3 Offline Trace Replay (`h7_trace_replay.csv`) and `M1f` Perplexity (`perplexity.csv`)
+
+<!-- BEGIN GENERATED: H7_REPLAY_TABLE -->
+<!-- END GENERATED: H7_REPLAY_TABLE -->
+
+<!-- BEGIN GENERATED: PERPLEXITY_TABLE -->
+<!-- END GENERATED: PERPLEXITY_TABLE -->

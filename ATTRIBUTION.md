@@ -9,7 +9,7 @@
 
 | Component | Author / Maintainer | License | Status in This Repository |
 | :--- | :--- | :--- | :--- |
-| `llama.cpp` (`b13269`, `467be7e23`) | ggml-org contributors | MIT | Linked only; binaries excluded (`D:\llm\bin\`). |
+| `llama.cpp` (`b13269`, `467be7e23`) | ggml-org contributors | MIT | Linked only; binaries excluded (`D:\llm\bin\`); verbatim `moe_cache_tune.py` simulator script archived under MIT header in `scripts/vendor/moe_cache_tune_upstream.py`. |
 | `Qwen3-30B-A3B-Instruct-2507` | Qwen Team | Apache-2.0 | Linked only (`https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507`). |
 | `Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated` | huihui-ai | Apache-2.0 (model card) | Linked only (`https://huggingface.co/huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated`). |
 | `Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-i1-GGUF` (`IQ3_XXS`) | mradermacher | Apache-2.0 (model card) | Linked + SHA-256 only; `.gguf` excluded. |
