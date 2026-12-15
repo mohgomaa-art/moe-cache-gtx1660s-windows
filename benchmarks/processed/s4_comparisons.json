@@ -1,0 +1,527 @@
+{
+  "comparisons": [
+    {
+      "name": "H1 warm en_math decode (srv, cache 3584 vs cpu-moe)",
+      "field": "warm_decode_srv",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 33.8633,
+      "sd_a": 0.396,
+      "ci95_a": [
+        32.8795,
+        34.8472
+      ],
+      "mean_b": 11.0973,
+      "sd_b": 0.2869,
+      "ci95_b": [
+        10.3845,
+        11.8101
+      ],
+      "cohen_d": 65.837,
+      "ratio": 3.051,
+      "ratio_ci95": [
+        2.844,
+        3.274
+      ],
+      "verdict": "SUPPORTED"
+    },
+    {
+      "name": "H1 matched-length parity_128 decode (srv)",
+      "field": "parity_decode_srv",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 31.4163,
+      "sd_a": 1.6466,
+      "ci95_a": [
+        27.3257,
+        35.507
+      ],
+      "mean_b": 11.7957,
+      "sd_b": 0.6169,
+      "ci95_b": [
+        10.263,
+        13.3283
+      ],
+      "cohen_d": 15.78,
+      "ratio": 2.663,
+      "ratio_ci95": [
+        2.216,
+        3.201
+      ],
+      "verdict": "SUPPORTED"
+    },
+    {
+      "name": "H1 python_code decode (srv)",
+      "field": "python_decode_srv",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 26.0307,
+      "sd_a": 0.1951,
+      "ci95_a": [
+        25.5461,
+        26.5152
+      ],
+      "mean_b": 9.5663,
+      "sd_b": 1.326,
+      "ci95_b": [
+        6.2721,
+        12.8605
+      ],
+      "cohen_d": 17.373,
+      "ratio": 2.721,
+      "ratio_ci95": [
+        1.927,
+        3.842
+      ],
+      "verdict": "SUPPORTED"
+    },
+    {
+      "name": "H1 arabic_med decode (srv)",
+      "field": "arabic_decode_srv",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 27.5307,
+      "sd_a": 0.0924,
+      "ci95_a": [
+        27.301,
+        27.7603
+      ],
+      "mean_b": 10.359,
+      "sd_b": 0.1974,
+      "ci95_b": [
+        9.8685,
+        10.8495
+      ],
+      "cohen_d": 111.39,
+      "ratio": 2.658,
+      "ratio_ci95": [
+        2.533,
+        2.789
+      ],
+      "verdict": "SUPPORTED"
+    },
+    {
+      "name": "H5 GPU power draw (cache vs cpu-moe)",
+      "field": "mean_power_w",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 63.19,
+      "sd_a": 3.1604,
+      "ci95_a": [
+        55.3384,
+        71.0416
+      ],
+      "mean_b": 19.51,
+      "sd_b": 0.4979,
+      "ci95_b": [
+        18.2731,
+        20.7469
+      ],
+      "cohen_d": 19.308,
+      "ratio": 3.239,
+      "ratio_ci95": [
+        2.817,
+        3.724
+      ],
+      "verdict": "REPORTED"
+    },
+    {
+      "name": "H5 GPU J/token lower is better (cache vs cpu-moe)",
+      "field": "gpu_j_per_token",
+      "arm_a": "h1_cache_3584_s95",
+      "arm_b": "h1_cpu_moe",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 2.9827,
+      "sd_a": 0.0315,
+      "ci95_a": [
+        2.9044,
+        3.0609
+      ],
+      "mean_b": 2.291,
+      "sd_b": 0.2981,
+      "ci95_b": [
+        1.5505,
+        3.0315
+      ],
+      "cohen_d": 3.264,
+      "ratio": 1.302,
+      "ratio_ci95": [
+        0.941,
+        1.801
+      ],
+      "verdict": "UNPROVEN"
+    },
+    {
+      "name": "H6 isolated 32K vs 4K decode (q4_0, cache=2048)",
+      "field": "warm_decode_srv",
+      "arm_a": "h6_ctx_32768",
+      "arm_b": "h6_ctx_4096",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 27.9027,
+      "sd_a": 0.2587,
+      "ci95_a": [
+        27.2601,
+        28.5453
+      ],
+      "mean_b": 27.8963,
+      "sd_b": 0.2129,
+      "ci95_b": [
+        27.3675,
+        28.4251
+      ],
+      "cohen_d": 0.027,
+      "ratio": 1.0,
+      "ratio_ci95": [
+        0.971,
+        1.031
+      ],
+      "verdict": "UNPROVEN"
+    },
+    {
+      "name": "H6 isolated 64K vs 4K long-ctx decode (q4_0, cache=2048)",
+      "field": "long_ctx_tg_srv",
+      "arm_a": "h6_ctx_65536",
+      "arm_b": "h6_ctx_4096",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 22.469,
+      "sd_a": 0.3476,
+      "ci95_a": [
+        21.6053,
+        23.3327
+      ],
+      "mean_b": 23.0027,
+      "sd_b": 0.4985,
+      "ci95_b": [
+        21.7643,
+        24.2411
+      ],
+      "cohen_d": -1.242,
+      "ratio": 0.977,
+      "ratio_ci95": [
+        0.914,
+        1.044
+      ],
+      "verdict": "UNPROVEN"
+    },
+    {
+      "name": "H8 -ncmoe 26 vs 28 llama-bench pp512",
+      "field": "bench_pp512",
+      "arm_a": "h8_ncmoe_26",
+      "arm_b": "h8_ncmoe_28",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 155.734,
+      "sd_a": 23.8966,
+      "ci95_a": [
+        96.3667,
+        215.1013
+      ],
+      "mean_b": 165.2283,
+      "sd_b": 2.6076,
+      "ci95_b": [
+        158.7501,
+        171.7066
+      ],
+      "cohen_d": -0.559,
+      "ratio": 0.943,
+      "ratio_ci95": [
+        0.642,
+        1.383
+      ],
+      "verdict": "UNPROVEN"
+    },
+    {
+      "name": "H9 share 0.95 vs 0.00 decode",
+      "field": "warm_decode_srv",
+      "arm_a": "h9_share_095",
+      "arm_b": "h9_share_000",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 34.3933,
+      "sd_a": 0.2323,
+      "ci95_a": [
+        33.8162,
+        34.9705
+      ],
+      "mean_b": 32.1863,
+      "sd_b": 0.5222,
+      "ci95_b": [
+        30.8891,
+        33.4836
+      ],
+      "cohen_d": 5.461,
+      "ratio": 1.069,
+      "ratio_ci95": [
+        1.023,
+        1.116
+      ],
+      "verdict": "REPORTED"
+    },
+    {
+      "name": "H9 share 0.99 vs 0.95 decode",
+      "field": "warm_decode_srv",
+      "arm_a": "h9_share_099",
+      "arm_b": "h9_share_095",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 33.5567,
+      "sd_a": 0.5433,
+      "ci95_a": [
+        32.2069,
+        34.9065
+      ],
+      "mean_b": 34.3933,
+      "sd_b": 0.2323,
+      "ci95_b": [
+        33.8162,
+        34.9705
+      ],
+      "cohen_d": -2.002,
+      "ratio": 0.976,
+      "ratio_ci95": [
+        0.934,
+        1.019
+      ],
+      "verdict": "REPORTED"
+    },
+    {
+      "name": "H9 PCIe rxpci MB/s share 0.00 vs 0.95",
+      "field": "mean_rxpci_mbs",
+      "arm_a": "h9_share_000",
+      "arm_b": "h9_share_095",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 3041.0967,
+      "sd_a": 193.6987,
+      "ci95_a": [
+        2559.8837,
+        3522.3097
+      ],
+      "mean_b": 626.4267,
+      "sd_b": 25.58,
+      "ci95_b": [
+        562.8772,
+        689.9761
+      ],
+      "cohen_d": 17.478,
+      "ratio": 4.855,
+      "ratio_ci95": [
+        4.023,
+        5.859
+      ],
+      "verdict": "REPORTED"
+    },
+    {
+      "name": "S3 32K q4_0 cold decode DIRECT_IO=0 vs 1",
+      "field": "cold_decode_srv",
+      "arm_a": "s3_32k_q4_dio0",
+      "arm_b": "s3_32k_q4_dio1",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 29.3703,
+      "sd_a": 0.1984,
+      "ci95_a": [
+        28.8773,
+        29.8633
+      ],
+      "mean_b": 13.8627,
+      "sd_b": 2.9781,
+      "ci95_b": [
+        6.4639,
+        21.2614
+      ],
+      "cohen_d": 7.348,
+      "ratio": 2.119,
+      "ratio_ci95": [
+        1.242,
+        3.614
+      ],
+      "verdict": "SUPPORTED"
+    }
+  ],
+  "h2_paired": {
+    "h1_cache_3584_s95": {
+      "cold_wall": {
+        "n": 3,
+        "mean": 27.2923,
+        "sd": 4.8115,
+        "ci_lo": 15.3389,
+        "ci_hi": 39.2457
+      },
+      "warm_wall": {
+        "n": 3,
+        "mean": 15.0153,
+        "sd": 0.1864,
+        "ci_lo": 14.5522,
+        "ci_hi": 15.4785
+      },
+      "paired_wall_diff": {
+        "n": 3,
+        "mean_diff": 12.277,
+        "sd_diff": 4.7868,
+        "ci_lo": 0.385,
+        "ci_hi": 24.169,
+        "dz": 2.565,
+        "excludes_zero": true
+      },
+      "wall_ratio_ci95": {
+        "ratio": 1.8176326813317083,
+        "lo": 1.1717210733339674,
+        "hi": 2.819603265173536,
+        "df": 2
+      },
+      "cold_prefill": {
+        "n": 3,
+        "mean": 5.9597,
+        "sd": 1.9523,
+        "ci_lo": 1.1094,
+        "ci_hi": 10.81
+      },
+      "warm_prefill": {
+        "n": 3,
+        "mean": 50.3327,
+        "sd": 1.6919,
+        "ci_lo": 46.1294,
+        "ci_hi": 54.536
+      },
+      "paired_prefill_diff": {
+        "n": 3,
+        "mean_diff": 44.373,
+        "sd_diff": 1.8,
+        "ci_lo": 39.9012,
+        "ci_hi": 48.8448,
+        "dz": 24.652,
+        "excludes_zero": true
+      },
+      "prefill_ratio_ci95": {
+        "ratio": 8.445509002130981,
+        "lo": 3.726736830017534,
+        "hi": 19.139162639702647,
+        "df": 2
+      }
+    },
+    "h1_cpu_moe": {
+      "cold_wall": {
+        "n": 3,
+        "mean": 73.18,
+        "sd": 27.2463,
+        "ci_lo": 5.491,
+        "ci_hi": 140.869
+      },
+      "warm_wall": {
+        "n": 3,
+        "mean": 47.157,
+        "sd": 1.3268,
+        "ci_lo": 43.8608,
+        "ci_hi": 50.4532
+      },
+      "paired_wall_diff": {
+        "n": 3,
+        "mean_diff": 26.023,
+        "sd_diff": 25.9437,
+        "ci_lo": -38.4299,
+        "ci_hi": 90.4759,
+        "dz": 1.003,
+        "excludes_zero": false
+      },
+      "wall_ratio_ci95": {
+        "ratio": 1.5518374790593128,
+        "lo": 0.6137523295771814,
+        "hi": 3.9237318464798165,
+        "df": 2
+      },
+      "cold_prefill": {
+        "n": 3,
+        "mean": 5.061,
+        "sd": 3.339,
+        "ci_lo": -3.2341,
+        "ci_hi": 13.3561
+      },
+      "warm_prefill": {
+        "n": 3,
+        "mean": 44.7193,
+        "sd": 6.1576,
+        "ci_lo": 29.4218,
+        "ci_hi": 60.0168
+      },
+      "paired_prefill_diff": {
+        "n": 3,
+        "mean_diff": 39.6583,
+        "sd_diff": 3.6927,
+        "ci_lo": 30.4845,
+        "ci_hi": 48.8322,
+        "dz": 10.74,
+        "excludes_zero": true
+      },
+      "prefill_ratio_ci95": {
+        "ratio": 8.836060067180398,
+        "lo": 1.656123623921132,
+        "hi": 47.14379795269332,
+        "df": 2
+      }
+    }
+  },
+  "h3_curve": {
+    "all_points": [
+      [
+        511.63,
+        19.1977
+      ],
+      [
+        1023.26,
+        22.2063
+      ],
+      [
+        1534.89,
+        25.6593
+      ],
+      [
+        2046.52,
+        28.5217
+      ],
+      [
+        2559.87,
+        30.902
+      ],
+      [
+        3071.5,
+        33.046
+      ],
+      [
+        3583.13,
+        34.348
+      ],
+      [
+        4094.75,
+        35.744
+      ],
+      [
+        4606.38,
+        26.7053
+      ]
+    ],
+    "r2_linear_all": 0.5699,
+    "pre_cliff_r2_linear": 0.9743,
+    "pre_cliff_second_differences": [
+      0.4444,
+      -0.5906,
+      -0.4821,
+      -0.2363,
+      -0.842,
+      0.094
+    ]
+  }
+}

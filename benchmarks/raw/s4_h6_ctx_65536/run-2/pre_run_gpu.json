@@ -1,0 +1,107 @@
+{
+  "tag": "pre_run",
+  "taken_at": "2026-12-15T05:58:44.1818430+02:00",
+  "gpus": [
+    {
+      "index": "0",
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "memory.total": "6144",
+      "memory.used": "718",
+      "memory.free": "5249",
+      "utilization.gpu": "0",
+      "utilization.memory": "4",
+      "temperature.gpu": "47",
+      "power.draw": "9.95",
+      "power.limit": "125.00",
+      "clocks.sm": "300",
+      "clocks.mem": "405",
+      "pcie.link.gen.current": "3",
+      "pcie.link.width.current": "16",
+      "pcie.link.gen.max": "3",
+      "pcie.link.width.max": "16",
+      "driver_version": "610.88"
+    }
+  ],
+  "compute_apps": [
+    {
+      "pid": "1784",
+      "process": "[Insufficient Permissions]",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "8720",
+      "process": "C:\\Windows\\System32\\ShellHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "8904",
+      "process": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "8500",
+      "process": "C:\\Windows\\explorer.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "9768",
+      "process": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "9744",
+      "process": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "12420",
+      "process": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "14180",
+      "process": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "14220",
+      "process": "C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "14244",
+      "process": "C:\\Windows\\System32\\ApplicationFrameHost.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "14036",
+      "process": "C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "15420",
+      "process": "C:\\Program Files\\Obsidian\\Obsidian.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "17268",
+      "process": "C:\\Users\\REDACTED\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "17116",
+      "process": "C:\\Users\\REDACTED\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "8176",
+      "process": "[Insufficient Permissions]",
+      "used_memory": "[N/A]"
+    },
+    {
+      "pid": "19820",
+      "process": "C:\\Users\\REDACTED\\AppData\\Local\\Programs\\MedFighter\\MedFighter.exe",
+      "used_memory": "[N/A]"
+    }
+  ]
+}

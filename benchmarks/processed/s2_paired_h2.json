@@ -1,0 +1,122 @@
+{
+  "cache_3584": {
+    "cold_wall": {
+      "n": 3,
+      "mean": 36.169,
+      "sd": 18.2438,
+      "ci_lo": -9.1549,
+      "ci_hi": 81.4929
+    },
+    "warm_wall": {
+      "n": 3,
+      "mean": 15.0933,
+      "sd": 0.4021,
+      "ci_lo": 14.0945,
+      "ci_hi": 16.0922
+    },
+    "wall_ratio_ci95": {
+      "ratio": 2.396361299384495,
+      "lo": 0.6832420457722659,
+      "hi": 8.404850832470311,
+      "df": 2
+    },
+    "paired_wall_diff": {
+      "n": 3,
+      "mean_diff": 21.0757,
+      "sd_diff": 17.8423,
+      "ci_lo": -23.2506,
+      "ci_hi": 65.4019,
+      "dz": 1.181,
+      "excludes_zero": false
+    },
+    "cold_prefill": {
+      "n": 3,
+      "mean": 4.5854,
+      "sd": 2.8954,
+      "ci_lo": -2.6078,
+      "ci_hi": 11.7786
+    },
+    "warm_prefill": {
+      "n": 3,
+      "mean": 60.1942,
+      "sd": 2.4292,
+      "ci_lo": 54.1593,
+      "ci_hi": 66.229
+    },
+    "prefill_ratio_ci95": {
+      "ratio": 13.127360753696516,
+      "lo": 2.725877222413443,
+      "hi": 63.21913508823256,
+      "df": 2
+    },
+    "paired_prefill_diff": {
+      "n": 3,
+      "mean_diff": 55.6088,
+      "sd_diff": 1.6788,
+      "ci_lo": 51.438,
+      "ci_hi": 59.7796,
+      "dz": 33.123,
+      "excludes_zero": true
+    }
+  },
+  "cpu_moe": {
+    "cold_wall": {
+      "n": 3,
+      "mean": 61.896,
+      "sd": 16.6334,
+      "ci_lo": 20.573,
+      "ci_hi": 103.219
+    },
+    "warm_wall": {
+      "n": 3,
+      "mean": 45.119,
+      "sd": 1.0402,
+      "ci_lo": 42.5348,
+      "ci_hi": 47.7032
+    },
+    "wall_ratio_ci95": {
+      "ratio": 1.371838914869567,
+      "lo": 0.7019311483097407,
+      "hi": 2.681092031436776,
+      "df": 2
+    },
+    "paired_wall_diff": {
+      "n": 3,
+      "mean_diff": 16.777,
+      "sd_diff": 15.8113,
+      "ci_lo": -22.5035,
+      "ci_hi": 56.0575,
+      "dz": 1.061,
+      "excludes_zero": false
+    },
+    "cold_prefill": {
+      "n": 3,
+      "mean": 7.8031,
+      "sd": 6.9259,
+      "ci_lo": -9.4033,
+      "ci_hi": 25.0095
+    },
+    "warm_prefill": {
+      "n": 3,
+      "mean": 45.5615,
+      "sd": 1.9707,
+      "ci_lo": 40.6656,
+      "ci_hi": 50.4574
+    },
+    "prefill_ratio_ci95": {
+      "ratio": 5.838897361305123,
+      "lo": 0.6420227962171817,
+      "hi": 53.102043411435396,
+      "df": 2
+    },
+    "paired_prefill_diff": {
+      "n": 3,
+      "mean_diff": 37.7584,
+      "sd_diff": 5.0843,
+      "ci_lo": 25.1273,
+      "ci_hi": 50.3895,
+      "dz": 7.426,
+      "excludes_zero": true
+    }
+  }
+}

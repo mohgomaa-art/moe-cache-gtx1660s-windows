@@ -1,0 +1,2 @@
+config,model,corpus_sha256,corpus_bytes,chunks,ctx_size,cache_mib,wall_s,ppl,ppl_se,peak_vram_mib,min_free_mib,returncode
+perplexity_ablit_iq3_xxs,Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf,d790b833ef8cf03a90db7bf1271b7520b83c45ce07ba3c1a9699df81e239eca0,1256449,20,512,2560,130.518,9.3818,0.3852,3693,2274,0

@@ -1,0 +1,151 @@
+{
+  "stage": "h6",
+  "condition": "h6_ctx_8192",
+  "rep": 3,
+  "args": [
+    "--cpu-moe",
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-cpu-share",
+    "0.95",
+    "-c",
+    "8192"
+  ],
+  "started_at": "2026-12-15T06:05:26.2465450+02:00",
+  "status": "ok",
+  "error": null,
+  "bench": null,
+  "client": {
+    "mode": "context",
+    "prompt_sha1": "d38926175a57c7e1ddc2eb263086b06fda38e20a",
+    "max_tokens": 512,
+    "seed": 42,
+    "phases": {
+      "cold": {
+        "wall_s": 11.875,
+        "prompt_tokens": 48,
+        "completion_tokens": 256,
+        "cache_n": 0,
+        "server_timings": {
+          "cache_n": 0,
+          "prompt_n": 48,
+          "prompt_ms": 1798.806,
+          "prompt_per_token_ms": 37.475125,
+          "prompt_per_second": 26.68436729697366,
+          "predicted_n": 256,
+          "predicted_ms": 10045.452,
+          "predicted_per_token_ms": 39.3939294117647,
+          "predicted_per_second": 25.384621816917747
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the total distance**\n",
+        "decode_tok_s_e2e": 21.557,
+        "decode_tok_s_server": 25.385,
+        "prefill_tok_s_server": 26.684,
+        "prefill_ms_server": 1798.806,
+        "decode_ms_server": 10045.452
+      },
+      "calibration": {
+        "wall_s": 1.046,
+        "prompt_tokens": 34,
+        "completion_tokens": 2,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 33,
+          "prompt_ms": 975.061,
+          "prompt_per_token_ms": 29.54730303030303,
+          "prompt_per_second": 33.84403642438781,
+          "predicted_n": 2,
+          "predicted_ms": 64.979,
+          "predicted_per_token_ms": 64.979,
+          "predicted_per_second": 15.389587405161668
+        },
+        "finish_reason": "stop",
+        "content_head": "ready",
+        "decode_tok_s_e2e": 1.911,
+        "decode_tok_s_server": 15.39,
+        "prefill_tok_s_server": 33.844,
+        "prefill_ms_server": 975.061,
+        "decode_ms_server": 64.979
+      },
+      "warm": {
+        "wall_s": 9.946,
+        "prompt_tokens": 48,
+        "completion_tokens": 256,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 47,
+          "prompt_ms": 857.157,
+          "prompt_per_token_ms": 18.237382978723407,
+          "prompt_per_second": 54.83242859826146,
+          "predicted_n": 256,
+          "predicted_ms": 9062.951,
+          "predicted_per_token_ms": 35.54098431372549,
+          "predicted_per_second": 28.13653080547385
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the entire trip, we use the formula:\n\n\\[\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n\\]\n\n---\n\n### **Step 1: Calculate the total distance**\n",
+        "decode_tok_s_e2e": 25.739,
+        "decode_tok_s_server": 28.137,
+        "prefill_tok_s_server": 54.832,
+        "prefill_ms_server": 857.157,
+        "decode_ms_server": 9062.951
+      },
+      "parity_128": {
+        "wall_s": 5.719,
+        "prompt_tokens": 59,
+        "completion_tokens": 128,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 58,
+          "prompt_ms": 1017.212,
+          "prompt_per_token_ms": 17.538137931034484,
+          "prompt_per_second": 57.018595926906094,
+          "predicted_n": 128,
+          "predicted_ms": 4678.876,
+          "predicted_per_token_ms": 36.84154330708662,
+          "predicted_per_second": 27.14327116170636
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the whole trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate total distance**\n\n- Fi",
+        "decode_tok_s_e2e": 22.383,
+        "decode_tok_s_server": 27.143,
+        "prefill_tok_s_server": 57.019,
+        "prefill_ms_server": 1017.212,
+        "decode_ms_server": 4678.876
+      },
+      "long_context": {
+        "wall_s": 27.571,
+        "prompt_tokens": 1978,
+        "completion_tokens": 256,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 1977,
+          "prompt_ms": 16598.519,
+          "prompt_per_token_ms": 8.395811330298432,
+          "prompt_per_second": 119.10701189666379,
+          "predicted_n": 256,
+          "predicted_ms": 10962.942,
+          "predicted_per_token_ms": 42.9919294117647,
+          "predicted_per_second": 23.26017961237048
+        },
+        "finish_reason": "length",
+        "content_head": "Here is a summary of the **five main engineering claims** from the provided text, with a **concrete supporting phrase** cited for each claim:\n\n---\n\n**Claim A: Memory bandwidth limits dense decoding on",
+        "decode_tok_s_e2e": 9.285,
+        "decode_tok_s_server": 23.26,
+        "prefill_tok_s_server": 119.107,
+        "prefill_ms_server": 16598.519,
+        "decode_ms_server": 10962.942
+      }
+    },
+    "status": "ok"
+  },
+  "trace": null,
+  "dio_env": "0",
+  "target_pid": 19048,
+  "finished_at": "2026-12-15T06:06:32.6036468+02:00"
+}

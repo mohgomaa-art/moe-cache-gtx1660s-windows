@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12",
+  "title": "PerplexityRow",
+  "description": "M1f llama-perplexity measurement row on fixed public WikiText-2 test corpus.",
+  "type": "object",
+  "required": [
+    "config", "model", "corpus_sha256", "corpus_bytes", "chunks", "ctx_size",
+    "cache_mib", "wall_s", "ppl", "ppl_se", "peak_vram_mib", "min_free_mib", "returncode"
+  ],
+  "properties": {
+    "config": { "type": "string", "minLength": 1 },
+    "ppl": { "type": "number", "minimum": 0 },
+    "ppl_se": { "type": "number", "minimum": 0 }
+  }
+}

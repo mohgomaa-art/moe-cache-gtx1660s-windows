@@ -1,0 +1,127 @@
+{
+  "stage": "h3",
+  "condition": "h3_cache_1024",
+  "rep": 3,
+  "args": [
+    "--cpu-moe",
+    "--moe-cache-mib",
+    "1024",
+    "--moe-cache-cpu-share",
+    "0.95",
+    "-c",
+    "8192"
+  ],
+  "started_at": "2026-12-15T06:54:53.5811871+02:00",
+  "status": "ok",
+  "error": null,
+  "bench": null,
+  "client": {
+    "mode": "standard",
+    "prompt_sha1": "d38926175a57c7e1ddc2eb263086b06fda38e20a",
+    "max_tokens": 512,
+    "seed": 42,
+    "phases": {
+      "cold": {
+        "wall_s": 23.125,
+        "prompt_tokens": 48,
+        "completion_tokens": 469,
+        "cache_n": 0,
+        "server_timings": {
+          "cache_n": 0,
+          "prompt_n": 48,
+          "prompt_ms": 1759.663,
+          "prompt_per_token_ms": 36.659645833333336,
+          "prompt_per_second": 27.277950380271676,
+          "predicted_n": 469,
+          "predicted_ms": 21339.269,
+          "predicted_per_token_ms": 45.59672863247863,
+          "predicted_per_second": 21.931397931203737
+        },
+        "finish_reason": "stop",
+        "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the tota",
+        "decode_tok_s_e2e": 20.281,
+        "decode_tok_s_server": 21.931,
+        "prefill_tok_s_server": 27.278,
+        "prefill_ms_server": 1759.663,
+        "decode_ms_server": 21339.269
+      },
+      "calibration": {
+        "wall_s": 1.051,
+        "prompt_tokens": 34,
+        "completion_tokens": 2,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 33,
+          "prompt_ms": 958.113,
+          "prompt_per_token_ms": 29.033727272727276,
+          "prompt_per_second": 34.44270143500819,
+          "predicted_n": 2,
+          "predicted_ms": 71.211,
+          "predicted_per_token_ms": 71.211,
+          "predicted_per_second": 14.042774290488829
+        },
+        "finish_reason": "stop",
+        "content_head": "ready",
+        "decode_tok_s_e2e": 1.904,
+        "decode_tok_s_server": 14.043,
+        "prefill_tok_s_server": 34.443,
+        "prefill_ms_server": 958.113,
+        "decode_ms_server": 71.211
+      },
+      "warm": {
+        "wall_s": 21.704,
+        "prompt_tokens": 48,
+        "completion_tokens": 471,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 47,
+          "prompt_ms": 870.611,
+          "prompt_per_token_ms": 18.523638297872342,
+          "prompt_per_second": 53.98507484973197,
+          "predicted_n": 471,
+          "predicted_ms": 20829.327,
+          "predicted_per_token_ms": 44.3177170212766,
+          "predicted_per_second": 22.564339212687955
+        },
+        "finish_reason": "stop",
+        "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the tota",
+        "decode_tok_s_e2e": 21.701,
+        "decode_tok_s_server": 22.564,
+        "prefill_tok_s_server": 53.985,
+        "prefill_ms_server": 870.611,
+        "decode_ms_server": 20829.327
+      },
+      "parity_128": {
+        "wall_s": 6.831,
+        "prompt_tokens": 59,
+        "completion_tokens": 128,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 58,
+          "prompt_ms": 1111.23,
+          "prompt_per_token_ms": 19.159137931034483,
+          "prompt_per_second": 52.19441519757386,
+          "predicted_n": 128,
+          "predicted_ms": 5690.931,
+          "predicted_per_token_ms": 44.81048031496063,
+          "predicted_per_second": 22.316208015876487
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the tota",
+        "decode_tok_s_e2e": 18.738,
+        "decode_tok_s_server": 22.316,
+        "prefill_tok_s_server": 52.194,
+        "prefill_ms_server": 1111.23,
+        "decode_ms_server": 5690.931
+      }
+    },
+    "status": "ok"
+  },
+  "trace": null,
+  "dio_env": "0",
+  "target_pid": 16616,
+  "finished_at": "2026-12-15T06:55:55.7309568+02:00"
+}

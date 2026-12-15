@@ -1,0 +1,105 @@
+{
+  "mode": "standard",
+  "prompt_sha1": "d38926175a57c7e1ddc2eb263086b06fda38e20a",
+  "max_tokens": 512,
+  "seed": 42,
+  "phases": {
+    "cold": {
+      "wall_s": 31.138,
+      "prompt_tokens": 48,
+      "completion_tokens": 469,
+      "cache_n": 0,
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 48,
+        "prompt_ms": 11896.849,
+        "prompt_per_token_ms": 247.85102083333334,
+        "prompt_per_second": 4.034681788429861,
+        "predicted_n": 469,
+        "predicted_ms": 19171.525,
+        "predicted_per_token_ms": 40.96479700854701,
+        "predicted_per_second": 24.411203594914852
+      },
+      "finish_reason": "stop",
+      "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the tota",
+      "decode_tok_s_e2e": 15.062,
+      "decode_tok_s_server": 24.411,
+      "prefill_tok_s_server": 4.035,
+      "prefill_ms_server": 11896.849,
+      "decode_ms_server": 19171.525
+    },
+    "calibration": {
+      "wall_s": 5.241,
+      "prompt_tokens": 34,
+      "completion_tokens": 2,
+      "cache_n": 1,
+      "server_timings": {
+        "cache_n": 1,
+        "prompt_n": 33,
+        "prompt_ms": 4988.891,
+        "prompt_per_token_ms": 151.17851515151514,
+        "prompt_per_second": 6.614696532756479,
+        "predicted_n": 2,
+        "predicted_ms": 220.414,
+        "predicted_per_token_ms": 220.414,
+        "predicted_per_second": 4.536916892756358
+      },
+      "finish_reason": "stop",
+      "content_head": "ready",
+      "decode_tok_s_e2e": 0.382,
+      "decode_tok_s_server": 4.537,
+      "prefill_tok_s_server": 6.615,
+      "prefill_ms_server": 4988.891,
+      "decode_ms_server": 220.414
+    },
+    "warm": {
+      "wall_s": 15.912,
+      "prompt_tokens": 48,
+      "completion_tokens": 469,
+      "cache_n": 1,
+      "server_timings": {
+        "cache_n": 1,
+        "prompt_n": 47,
+        "prompt_ms": 885.458,
+        "prompt_per_token_ms": 18.839531914893616,
+        "prompt_per_second": 53.079875047715426,
+        "predicted_n": 469,
+        "predicted_ms": 15020.028,
+        "predicted_per_token_ms": 32.094076923076926,
+        "predicted_per_second": 31.15839730791447
+      },
+      "finish_reason": "stop",
+      "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the tota",
+      "decode_tok_s_e2e": 29.475,
+      "decode_tok_s_server": 31.158,
+      "prefill_tok_s_server": 53.08,
+      "prefill_ms_server": 885.458,
+      "decode_ms_server": 15020.028
+    },
+    "parity_128": {
+      "wall_s": 5.894,
+      "prompt_tokens": 59,
+      "completion_tokens": 128,
+      "cache_n": 1,
+      "server_timings": {
+        "cache_n": 1,
+        "prompt_n": 58,
+        "prompt_ms": 1578.491,
+        "prompt_per_token_ms": 27.21536206896552,
+        "prompt_per_second": 36.743953560710835,
+        "predicted_n": 128,
+        "predicted_ms": 4293.225,
+        "predicted_per_token_ms": 33.80492125984252,
+        "predicted_per_second": 29.581491769008146
+      },
+      "finish_reason": "length",
+      "content_head": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate total di",
+      "decode_tok_s_e2e": 21.718,
+      "decode_tok_s_server": 29.581,
+      "prefill_tok_s_server": 36.744,
+      "prefill_ms_server": 1578.491,
+      "decode_ms_server": 4293.225
+    }
+  },
+  "status": "ok"
+}

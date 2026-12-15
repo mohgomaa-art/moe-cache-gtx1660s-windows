@@ -1,0 +1,52 @@
+{
+  "config": "perplexity_ablit_iq3_xxs",
+  "source": "perplexity",
+  "model": "Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf",
+  "corpus_url": "https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/test.txt",
+  "corpus_bytes": 1256449,
+  "corpus_sha256": "d790b833ef8cf03a90db7bf1271b7520b83c45ce07ba3c1a9699df81e239eca0",
+  "chunks": 20,
+  "ctx_size": 512,
+  "cache_mib": 2560,
+  "returncode": 0,
+  "wall_s": 130.518,
+  "ppl": 9.3818,
+  "ppl_se": 0.3852,
+  "before": {
+    "timestamp": "2026-12-15T07:09:31+0200",
+    "FreeRAM_GiB": 11.539,
+    "PageFile_Cur_MB": 1470,
+    "PageFile_Peak_MB": 2997,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 241,
+      "total_mib": 6144,
+      "free_mib": 5726,
+      "temp_c": 42,
+      "util_pct": 1
+    }
+  },
+  "after_suite": {
+    "timestamp": "2026-12-15T07:11:43+0200",
+    "FreeRAM_GiB": 12.06,
+    "PageFile_Cur_MB": 1555,
+    "PageFile_Peak_MB": 2997,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 218,
+      "total_mib": 6144,
+      "free_mib": 5749,
+      "temp_c": 51,
+      "util_pct": 0
+    }
+  },
+  "gpu_samples": {
+    "peak_used_mib": 3693,
+    "min_free_mib": 2274,
+    "peak_temp_c": 54,
+    "last_used_mib": 337,
+    "last_free_mib": 5630,
+    "last_temp_c": 51,
+    "n_samples": 122
+  }
+}

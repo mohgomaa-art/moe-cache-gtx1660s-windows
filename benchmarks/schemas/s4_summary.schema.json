@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12",
+  "title": "Session4SummaryRow",
+  "description": "Session 4 controlled experiment summary statistics (H1..H9 and S3_dio).",
+  "type": "object",
+  "required": [
+    "config", "stage", "n",
+    "warm_tg_mean", "warm_tg_sd", "warm_tg_ci_lo", "warm_tg_ci_hi",
+    "warm_pp_mean", "warm_pp_sd", "cold_tg_mean", "cold_tg_sd",
+    "cold_pp_mean", "cold_pp_sd", "parity_tg_mean", "parity_tg_sd",
+    "python_tg_mean", "arabic_tg_mean", "long_ctx_pp_mean", "long_ctx_tg_mean",
+    "hit_rate_mean", "hit_rate_sd", "uploaded_mib_mean", "cache_mib_mean", "cpu_share_pct",
+    "bench_pp512_mean", "bench_pp512_sd", "bench_tg128_mean", "bench_tg128_sd",
+    "vram_peak_mean", "vram_free_post_mean", "typeperf_ded_mean", "typeperf_shr_mean",
+    "power_mean_w", "power_peak_w", "gpu_j_per_tok_mean", "gpu_j_per_tok_sd",
+    "gpu_tok_per_w_mean", "rxpci_mean_mbs", "rxpci_peak_mbs", "txpci_mean_mbs", "txpci_peak_mbs",
+    "dio_read_mib_mean"
+  ],
+  "properties": {
+    "config": { "type": "string", "minLength": 1 },
+    "stage": { "type": "string", "enum": ["h1", "h3", "h6", "h7", "h8", "h9", "s3_dio"] },
+    "n": { "type": "integer", "minimum": 1 }
+  }
+}

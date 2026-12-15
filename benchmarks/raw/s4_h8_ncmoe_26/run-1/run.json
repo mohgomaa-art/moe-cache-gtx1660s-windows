@@ -1,0 +1,22 @@
+{
+  "stage": "h8",
+  "condition": "h8_ncmoe_26",
+  "rep": 1,
+  "args": [
+    "-ncmoe",
+    "26"
+  ],
+  "started_at": "2026-12-15T07:03:51.4665154+02:00",
+  "status": "ok",
+  "error": null,
+  "bench": {
+    "exit_code": 0,
+    "wall_s": 56.123,
+    "command": "D:\\llm\\bin\\llama-bench.exe -m D:\\llm\\models\\Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf -ngl 99 -t 6 -fa 1 -ctk q8_0 -ctv q8_0 -b 512 -ub 256 -p 512 -n 128 -ncmoe 26 -r 5 -o jsonl"
+  },
+  "client": null,
+  "trace": null,
+  "dio_env": "0",
+  "target_pid": 9360,
+  "finished_at": "2026-12-15T07:04:48.2402034+02:00"
+}

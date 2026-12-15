@@ -1,0 +1,127 @@
+{
+  "stage": "h9",
+  "condition": "h9_share_000",
+  "rep": 2,
+  "args": [
+    "--cpu-moe",
+    "--moe-cache-mib",
+    "3584",
+    "--moe-cache-cpu-share",
+    "0.00",
+    "-c",
+    "8192"
+  ],
+  "started_at": "2026-12-15T06:20:05.5270326+02:00",
+  "status": "ok",
+  "error": null,
+  "bench": null,
+  "client": {
+    "mode": "standard",
+    "prompt_sha1": "d38926175a57c7e1ddc2eb263086b06fda38e20a",
+    "max_tokens": 512,
+    "seed": 42,
+    "phases": {
+      "cold": {
+        "wall_s": 19.757,
+        "prompt_tokens": 48,
+        "completion_tokens": 512,
+        "cache_n": 0,
+        "server_timings": {
+          "cache_n": 0,
+          "prompt_n": 48,
+          "prompt_ms": 2026.224,
+          "prompt_per_token_ms": 42.213,
+          "prompt_per_second": 23.68938478667709,
+          "predicted_n": 512,
+          "predicted_ms": 17684.694,
+          "predicted_per_token_ms": 34.60801174168297,
+          "predicted_per_second": 28.895043363487094
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the entire trip, we use the formula:\n\n\\[\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n\\]\n\n---\n\n### **Step 1: Calculate the total distance**\n",
+        "decode_tok_s_e2e": 25.915,
+        "decode_tok_s_server": 28.895,
+        "prefill_tok_s_server": 23.689,
+        "prefill_ms_server": 2026.224,
+        "decode_ms_server": 17684.694
+      },
+      "calibration": {
+        "wall_s": 0.974,
+        "prompt_tokens": 34,
+        "completion_tokens": 2,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 33,
+          "prompt_ms": 873.823,
+          "prompt_per_token_ms": 26.479484848484848,
+          "prompt_per_second": 37.76508514882305,
+          "predicted_n": 2,
+          "predicted_ms": 70.442,
+          "predicted_per_token_ms": 70.442,
+          "predicted_per_second": 14.196076204537068
+        },
+        "finish_reason": "stop",
+        "content_head": "ready",
+        "decode_tok_s_e2e": 2.054,
+        "decode_tok_s_server": 14.196,
+        "prefill_tok_s_server": 37.765,
+        "prefill_ms_server": 873.823,
+        "decode_ms_server": 70.442
+      },
+      "warm": {
+        "wall_s": 16.628,
+        "prompt_tokens": 48,
+        "completion_tokens": 512,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 47,
+          "prompt_ms": 767.575,
+          "prompt_per_token_ms": 16.331382978723404,
+          "prompt_per_second": 61.231801452626776,
+          "predicted_n": 512,
+          "predicted_ms": 15834.442,
+          "predicted_per_token_ms": 30.987166340508804,
+          "predicted_per_second": 32.2714245314107
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the entire trip, we use the formula:\n\n\\[\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n\\]\n\n---\n\n### **Step 1: Calculate the total distance**\n",
+        "decode_tok_s_e2e": 30.792,
+        "decode_tok_s_server": 32.271,
+        "prefill_tok_s_server": 61.232,
+        "prefill_ms_server": 767.575,
+        "decode_ms_server": 15834.442
+      },
+      "parity_128": {
+        "wall_s": 5.141,
+        "prompt_tokens": 59,
+        "completion_tokens": 128,
+        "cache_n": 1,
+        "server_timings": {
+          "cache_n": 1,
+          "prompt_n": 58,
+          "prompt_ms": 944.442,
+          "prompt_per_token_ms": 16.28348275862069,
+          "prompt_per_second": 61.41192365439064,
+          "predicted_n": 128,
+          "predicted_ms": 4173.868,
+          "predicted_per_token_ms": 32.86510236220473,
+          "predicted_per_second": 30.42741169581788
+        },
+        "finish_reason": "length",
+        "content_head": "To find the **average speed** for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate total distance**\n\n- F",
+        "decode_tok_s_e2e": 24.898,
+        "decode_tok_s_server": 30.427,
+        "prefill_tok_s_server": 61.412,
+        "prefill_ms_server": 944.442,
+        "decode_ms_server": 4173.868
+      }
+    },
+    "status": "ok"
+  },
+  "trace": null,
+  "dio_env": "0",
+  "target_pid": 7416,
+  "finished_at": "2026-12-15T06:20:57.5135602+02:00"
+}
