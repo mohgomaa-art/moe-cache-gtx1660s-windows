@@ -1,0 +1,24 @@
+# Model weights, installers, and runtime binaries (never commit)
+models/
+*.gguf
+*.gguf.*
+*.bin
+*.safetensors
+*.exe
+*.dll
+bin/
+corpora/
+
+# Node & Python environments
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Temp & OS files
+*.tmp
+*.log.lock
+.DS_Store
+Thumbs.db

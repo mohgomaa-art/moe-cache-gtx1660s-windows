@@ -1,0 +1,83 @@
+{
+  "config": "m1e_warm_cache_3584_8k",
+  "source": "server",
+  "context": 8192,
+  "cache_mib": 3584,
+  "run": 3,
+  "cold_or_warm": "warm",
+  "wall_s": 14.813,
+  "before": {
+    "timestamp": "2026-12-15T01:35:59+0200",
+    "FreeRAM_GiB": 1.43,
+    "PageFile_Cur_MB": 1416,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 5024,
+      "total_mib": 6144,
+      "free_mib": 943,
+      "temp_c": 53,
+      "util_pct": 60
+    }
+  },
+  "after_suite": {
+    "timestamp": "2026-12-15T01:36:26+0200",
+    "FreeRAM_GiB": 0.673,
+    "PageFile_Cur_MB": 1447,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 4980,
+      "total_mib": 6144,
+      "free_mib": 987,
+      "temp_c": 54,
+      "util_pct": 71
+    }
+  },
+  "gpu_samples": {
+    "peak_used_mib": 5025,
+    "min_free_mib": 942,
+    "peak_temp_c": 57,
+    "last_used_mib": 4980,
+    "last_free_mib": 987,
+    "last_temp_c": 52,
+    "n_samples": 49
+  },
+  "pagefile_delta_mb": 31,
+  "warmup": {
+    "cache_n": 1,
+    "prompt_n": 44,
+    "prompt_ms": 5891.093,
+    "prompt_per_token_ms": 133.88847727272727,
+    "prompt_per_second": 7.468902629783641,
+    "predicted_n": 128,
+    "predicted_ms": 5398.417,
+    "predicted_per_token_ms": 42.50722047244095,
+    "predicted_per_second": 23.525414950345628
+  },
+  "prompts": [
+    {
+      "name": "en_math",
+      "elapsed_s": 14.813,
+      "timings": {
+        "cache_n": 1,
+        "prompt_n": 47,
+        "prompt_ms": 746.826,
+        "prompt_per_token_ms": 15.889914893617021,
+        "prompt_per_second": 62.932999118938014,
+        "predicted_n": 471,
+        "predicted_ms": 14043.981,
+        "predicted_per_token_ms": 29.880810638297874,
+        "predicted_per_second": 33.46629420817359
+      },
+      "usage": {
+        "completion_tokens": 471,
+        "prompt_tokens": 48,
+        "total_tokens": 519,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      }
+    }
+  ]
+}

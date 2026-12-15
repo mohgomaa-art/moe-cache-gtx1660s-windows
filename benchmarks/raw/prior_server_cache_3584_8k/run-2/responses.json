@@ -1,0 +1,122 @@
+[
+  {
+    "name": "en_math",
+    "elapsed_s": 17.71,
+    "usage": {
+      "completion_tokens": 472,
+      "prompt_tokens": 48,
+      "total_tokens": 520,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 48,
+      "prompt_ms": 2238.18,
+      "prompt_per_token_ms": 46.62875,
+      "prompt_per_second": 21.44599630056564,
+      "predicted_n": 472,
+      "predicted_ms": 15458.71,
+      "predicted_per_token_ms": 32.821040339702755,
+      "predicted_per_second": 30.468260288212925
+    },
+    "content": "To find the **average speed** of the train for the entire trip, we use the formula:\n\n$$\n\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}\n$$\n\n---\n\n### **Step 1: Calculate the total distance**\n\n- First part: 120 km  \n- Second part: 80 km  \n\n$$\n\\text{Total Distance} = 120\\,\\text{km} + 80\\,\\text{km} = 200\\,\\text{km}\n$$\n\n---\n\n### **Step 2: Calculate the total time**\n\n- First part: 1.5 hours  \n- Second part: 40 minutes  \n\nConvert 40 minutes to hours:\n\n$$\n40\\,\\text{minutes} = \\frac{40}{60} = \\frac{2}{3} \\approx 0.6667\\,\\text{hours}\n$$\n\nNow add the times:\n\n$$\n\\text{Total Time} = 1.5\\,\\text{hours} + \\frac{2}{3}\\,\\text{hours}\n$$\n\nConvert 1.5 to fraction:  \n$$\n1.5 = \\frac{3}{2}\n$$\n\nNow add:\n$$\n\\frac{3}{2} + \\frac{2}{3} = \\frac{9}{6} + \\frac{4}{6} = \\frac{13}{6} \\,\\text{hours}\n$$\n\nSo, total time = $ \\frac{13}{6} $ hours ≈ 2.1667 hours\n\n---\n\n### **Step 3: Calculate average speed**\n\n$$\n\\text{Average Speed} = \\frac{200\\,\\text{km}}{\\frac{13}{6}\\,\\text{hours}} = 200 \\times \\frac{6}{13}\n$$\n\n$$\n= \\frac{1200}{13} \\approx 92.31\\,\\text{km/h}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{92.31\\,\\text{km/h}}\n$$\n\n(rounded to two decimal places)"
+  },
+  {
+    "name": "arabic_med",
+    "elapsed_s": 17.47,
+    "usage": {
+      "completion_tokens": 512,
+      "prompt_tokens": 36,
+      "total_tokens": 548,
+      "prompt_tokens_details": {
+        "cached_tokens": 3
+      }
+    },
+    "timings": {
+      "cache_n": 3,
+      "prompt_n": 33,
+      "prompt_ms": 1620.903,
+      "prompt_per_token_ms": 49.118272727272725,
+      "prompt_per_second": 20.359022100643898,
+      "predicted_n": 512,
+      "predicted_ms": 15833.821,
+      "predicted_per_token_ms": 30.98595107632094,
+      "predicted_per_second": 32.2726902116678
+    },
+    "content": "بالطبع! إليك شرحًا مبسطًا وواضحًا للفرق بين **الالتهاب الحاد** و**الالتهاب المزمن** في **خمس نقاط**، متبوعة بـ **مثالين** (واحد لكل نوع):\n\n---\n\n### ✅ **الفرق بين الالتهاب الحاد والمزمن (5 نقاط):**\n\n1. **المدة الزمنية**  \n   - **الالتهاب الحاد**: يدوم من بضعة أيام إلى أسبوعين.  \n   - **الالتهاب المزمن**: يدوم لأكثر من 6 أسابيع، وقد يستمر لسنوات.\n\n2. **السبب الرئيسي**  \n   - **الالتهاب الحاد**: غالبًا ناتج عن عدوى مفاجئة (مثل بكتيريا أو فيروسات) أو إصابة جسدية.  \n   - **الالتهاب المزمن**: ناتج عن عوامل مزمنة مثل مرض مزمن، عدوى مستمرة، أو تلف نسيجي مستمر.\n\n3. **الخلايا الالتهابية المسيطرة**  \n   - **الالتهاب الحاد**: تهيمن **الخلايا البيضاء النيتروفيلية** (Neutrophils).  \n   - **الالتهاب المزمن**: تهيمن **الخلايا اللمفاوية والماكروفاجات**، وغالبًا تظهر خلايا متعددة (مثل خلايا مغصية).\n\n4. **الآفات النسيجية**  \n   - **الالتهاب الحاد**: تظهر تغيرات حادة (مثل تجمعات من النيتروفيلات، تجمعات من السائل، تهابض نسيجي).  \n   - **الالتهاب المزمن**: تظهر تغيرات مزمنة مثل تكوّن نسيج ندبي (Fibrosis)، تضخم الأوعية الدموية، وتمدد الغدد.\n\n5. **العوامل المسببة والنتائج**  \n   - **الالتهاب الحاد**: يهدف إلى القضاء على العدوى بسرعة، ويُشفى تمامًا.  \n   - **الالتهاب المزمن**: يُسبب تلفًا دائمًا في الأنسجة، وقد يؤدي إلى أمراض مزمنة (مثل التهاب المفاصل، تليف الكبد"
+  },
+  {
+    "name": "python_code",
+    "elapsed_s": 18.64,
+    "usage": {
+      "completion_tokens": 512,
+      "prompt_tokens": 26,
+      "total_tokens": 538,
+      "prompt_tokens_details": {
+        "cached_tokens": 3
+      }
+    },
+    "timings": {
+      "cache_n": 3,
+      "prompt_n": 23,
+      "prompt_ms": 965.287,
+      "prompt_per_token_ms": 41.969,
+      "prompt_per_second": 23.827110486311327,
+      "predicted_n": 512,
+      "predicted_ms": 17657.855,
+      "predicted_per_token_ms": 34.555489236790606,
+      "predicted_per_second": 28.93896229185255
+    },
+    "content": "Here's a Python function that returns the second-largest distinct number in a list, along with comprehensive tests:\n\n```python\ndef second_largest_distinct(numbers):\n    \"\"\"\n    Returns the second-largest distinct number in a list.\n    \n    Args:\n        numbers (list): A list of numbers (int or float)\n    \n    Returns:\n        int or float: The second-largest distinct number, or None if \n                       there are fewer than 2 distinct numbers.\n    \n    Examples:\n        >>> second_largest_distinct([1, 2, 3, 4, 5])\n        4\n        >>> second_largest_distinct([5, 5, 4, 4, 3, 3, 2, 2, 1])\n        4\n        >>> second_largest_distinct([1, 1, 1, 1])\n        1\n        >>> second_largest_distinct([10])\n        None\n        >>> second_largest_distinct([])\n        None\n    \"\"\"\n    # Handle empty list or list with fewer than 2 distinct numbers\n    if not numbers:\n        return None\n    \n    # Get distinct numbers and sort them in descending order\n    distinct_numbers = sorted(set(numbers), reverse=True)\n    \n    # Check if we have at least 2 distinct numbers\n    if len(distinct_numbers) < 2:\n        return None\n    \n    # Return the second-largest distinct number\n    return distinct_numbers[1]\n\n\n# Test function to verify the implementation\ndef run_tests():\n    \"\"\"Run comprehensive tests for the second_largest_distinct function.\"\"\"\n    \n    print(\"Running tests for second_largest_distinct function...\\HOST\")\n    \n    # Test 1: Basic case with distinct numbers\n    result = second_largest_distinct([1, 2, 3, 4, 5])\n    expected = 4\n    print(f\"Test 1: {result} == {expected} ✓\")\n    assert result == expected, f\"Expected {expected}, got {result}\"\n    \n    # Test 2: List with duplicate numbers\n    result = second_largest_distinct([5, 5, 4, 4, 3, 3, 2, 2, 1])\n    expected = 4\n    print(f\"Test 2: {result} == {expected} ✓\")\n    assert result == expected, f\"Expected {expected}, got {result}\"\n    \n    # Test 3:"
+  },
+  {
+    "name": "strict_format",
+    "elapsed_s": 2.22,
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 23,
+      "total_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 3
+      }
+    },
+    "timings": {
+      "cache_n": 3,
+      "prompt_n": 20,
+      "prompt_ms": 483.159,
+      "prompt_per_token_ms": 24.15795,
+      "prompt_per_second": 41.39424081927481,
+      "predicted_n": 33,
+      "predicted_ms": 1722.046,
+      "predicted_per_token_ms": 53.8139375,
+      "predicted_per_second": 18.582546575410877
+    },
+    "content": "- Analyzed customer feedback to identify key pain points.  \n- Implemented new workflows to improve team productivity.  \n- Presented findings to stakeholders for strategic decision-making."
+  },
+  {
+    "name": "long_evidence",
+    "elapsed_s": 44.87,
+    "usage": {
+      "completion_tokens": 512,
+      "prompt_tokens": 3148,
+      "total_tokens": 3660,
+      "prompt_tokens_details": {
+        "cached_tokens": 3
+      }
+    },
+    "timings": {
+      "cache_n": 3,
+      "prompt_n": 3145,
+      "prompt_ms": 26465.503,
+      "prompt_per_token_ms": 8.415104292527822,
+      "prompt_per_second": 118.83394016731894,
+      "predicted_n": 512,
+      "predicted_ms": 18387.908,
+      "predicted_per_token_ms": 35.98416438356164,
+      "predicted_per_second": 27.790001994789186
+    },
+    "content": "Here is a summary of the five main engineering claims from the text, with a **concrete supporting phrase** cited for each:\n\n---\n\n**Claim A: Memory bandwidth limits dense decoding on DDR4 systems.**  \n*Concrete supporting phrase:* **\"Memory bandwidth limits dense decoding on DDR4 systems.\"**  \nThis phrase directly states the core claim and emphasizes that the bottleneck in dense decoding (a key process in large language models) is the limited memory bandwidth inherent in DDR4 memory systems, which cannot keep up with the data demands of dense model inference.\n\n---\n\n**Claim B: Mixture-of-Experts reduces active weights read per token.**  \n*Concrete supporting phrase:* **\"Mixture-of-Experts reduces active weights read per token.\"**  \nThis phrase highlights the key advantage of MoE architectures: by activating only a subset of expert weights per token, the system reads fewer weights from memory, significantly reducing memory traffic and improving efficiency—especially in large-scale models.\n\n---\n\n**Claim C: Quantized KV cache cuts VRAM allocation at long context.**  \n*Concrete supporting phrase:* **\"Quantized KV cache cuts VRAM allocation at long context.\"**  \nThis phrase concretely links the technique of quantization (reducing precision of data) with the KV cache (a critical component for autoregressive generation), showing that quantization dramatically reduces the VRAM footprint, making long-context modeling feasible on limited hardware.\n\n---\n\n**Claim D: Turing TU116 GPUs lack tensor cores so MMQ kernels avoid slow MMA paths.**  \n*Concrete supporting phrase:* **\"Turing TU116 GPUs lack tensor cores so MMQ kernels avoid slow MMA paths.\"**  \nThis phrase explicitly identifies the hardware limitation (absence of tensor cores in Turing TU116 GPUs) and explains the solution: MMQ (Matrix-Matrix Quantization) kernels are designed to bypass the slow MMA (Matrix-Matrix Multiplication) paths, enabling efficient inference despite the lack of dedicated tensor hardware.\n\n---\n\n**Claim E: Dual-channel memory roughly doubles sustained CPU offload throughput.**  \n*Concrete supporting phrase:* **\"Dual-channel memory roughly doubles sustained CPU offload throughput.\"**  \nThis phrase provides a clear, measurable outcome: by using dual-channel memory architecture, the system achieves nearly double the sustained throughput for CPU offloading tasks, which is crucial for efficient CPU-GPU collaboration in deep learning workloads.\n\n---\n\n### Summary Table:\n\n| Claim | Supporting Phrase | Key Insight |\n|------|-------------------|-----------|\n| A |"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BenchmarkSummaryRow",
+  "description": "Grouped summary statistics separated by source, session, context, cache size, and cold/warm mode.",
+  "type": "object",
+  "required": [
+    "config",
+    "source",
+    "session",
+    "context",
+    "cache_mib",
+    "cold_or_warm",
+    "n",
+    "reported_repeats",
+    "pp_mean",
+    "pp_sd",
+    "tg_mean",
+    "tg_sd"
+  ],
+  "properties": {
+    "config": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "enum": ["bench", "server"] },
+    "session": { "type": "string", "enum": ["session_1_exploratory", "session_2_controlled"] },
+    "context": { "type": "integer", "minimum": 1 },
+    "cache_mib": { "type": "integer", "minimum": 0 },
+    "cold_or_warm": { "type": "string", "enum": ["cold", "warm", "mixed"] },
+    "n": { "type": "integer", "minimum": 1 },
+    "reported_repeats": { "type": "integer", "minimum": 1 },
+    "pp_mean": { "type": ["number", "null"] },
+    "pp_sd": { "type": ["number", "null"] },
+    "tg_mean": { "type": ["number", "null"] },
+    "tg_sd": { "type": ["number", "null"] },
+    "vram_used_mean": { "type": ["number", "null"] },
+    "vram_free_mean": { "type": ["number", "null"] },
+    "shared_gpu_mean": { "type": ["number", "null"] },
+    "pagefile_delta_mean": { "type": ["number", "null"] },
+    "wall_mean": { "type": ["number", "null"] },
+    "temp_mean": { "type": ["number", "null"] }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,8 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 6143 MiB):
+  Device 0: NVIDIA GeForce GTX 1660 SUPER, compute capability 7.5, VMM: yes, VRAM: 6143 MiB
+The following devices will have suboptimal performance due to a lack of tensor cores:
+  Device 0: NVIDIA GeForce GTX 1660 SUPER
+Consider compiling with -DCMAKE_CUDA_ARCHITECTURES="61-virtual;80-virtual" and -DGGML_CUDA_FORCE_MMQ=ON to force the use of the Pascal code for Turing.
+load_backend: loaded CUDA backend from D:\llm\bin\ggml-cuda.dll
+load_backend: loaded RPC backend from D:\llm\bin\ggml-rpc.dll
+load_backend: loaded CPU backend from D:\llm\bin\ggml-cpu-icelake.dll

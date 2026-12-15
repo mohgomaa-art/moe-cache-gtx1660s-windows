@@ -1,0 +1,4 @@
+Pre-launch Free RAM: 11.76 GiB
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB]
+NVIDIA GeForce GTX 1660 SUPER, 6144 MiB, 287 MiB, 5680 MiB
+Launching: D:\llm\bin\llama-server.exe -m D:\llm\models\Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf --fit off -ngl 99 -t 6 -np 1 -c 8192 -ctk q8_0 -ctv q8_0 -fa on -b 512 -ub 256 --host 127.0.0.1 --port 8080 --cpu-moe --moe-cache-mib 3584 --moe-cache-cpu-share 0.95

@@ -1,0 +1,9 @@
+{
+  "source_file": "benchmarks/raw/prior_server_cache_3584_8k/run-2/responses.json",
+  "arabic_med_completion_tokens": 512,
+  "arabic_terms_observed": [
+    "خلايا مغصية",
+    "تهابض نسيجي"
+  ],
+  "python_docstring_duplicate_line": ">>> second_largest_distinct([1, 1, 1, 1])"
+}

@@ -1,0 +1,48 @@
+{
+  "config": "bench_ncmoe_47",
+  "source": "bench",
+  "ncmoe": 47,
+  "repeats": 5,
+  "context": 640,
+  "cache_mib": 0,
+  "returncode": 0,
+  "wall_s": 143.058,
+  "before": {
+    "timestamp": "2026-12-15T01:38:50+0200",
+    "FreeRAM_GiB": 10.961,
+    "PageFile_Cur_MB": 1254,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 189,
+      "total_mib": 6144,
+      "free_mib": 5778,
+      "temp_c": 43,
+      "util_pct": 3
+    }
+  },
+  "after_suite": {
+    "timestamp": "2026-12-15T01:41:14+0200",
+    "FreeRAM_GiB": 11.291,
+    "PageFile_Cur_MB": 1267,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 185,
+      "total_mib": 6144,
+      "free_mib": 5782,
+      "temp_c": 43,
+      "util_pct": 14
+    }
+  },
+  "gpu_samples": {
+    "peak_used_mib": 1339,
+    "min_free_mib": 4628,
+    "peak_temp_c": 53,
+    "last_used_mib": 303,
+    "last_free_mib": 5664,
+    "last_temp_c": 44,
+    "n_samples": 134
+  },
+  "pagefile_delta_mb": 13
+}

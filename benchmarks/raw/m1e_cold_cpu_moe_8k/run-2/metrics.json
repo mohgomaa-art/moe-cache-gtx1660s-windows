@@ -1,0 +1,72 @@
+{
+  "config": "m1e_cold_cpu_moe_8k",
+  "source": "server",
+  "context": 8192,
+  "cache_mib": 0,
+  "run": 2,
+  "cold_or_warm": "cold",
+  "wall_s": 57.127,
+  "before": {
+    "timestamp": "2026-12-15T01:27:07+0200",
+    "FreeRAM_GiB": 11.36,
+    "PageFile_Cur_MB": 1436,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 205,
+      "total_mib": 6144,
+      "free_mib": 5762,
+      "temp_c": 44,
+      "util_pct": 0
+    }
+  },
+  "after_suite": {
+    "timestamp": "2026-12-15T01:28:12+0200",
+    "FreeRAM_GiB": 2.274,
+    "PageFile_Cur_MB": 1422,
+    "PageFile_Peak_MB": 1587,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 SUPER",
+      "used_mib": 1329,
+      "total_mib": 6144,
+      "free_mib": 4638,
+      "temp_c": 46,
+      "util_pct": 38
+    }
+  },
+  "gpu_samples": {
+    "peak_used_mib": 1405,
+    "min_free_mib": 4562,
+    "peak_temp_c": 51,
+    "last_used_mib": 1322,
+    "last_free_mib": 4645,
+    "last_temp_c": 48,
+    "n_samples": 117
+  },
+  "pagefile_delta_mb": -14,
+  "prompts": [
+    {
+      "name": "en_math",
+      "elapsed_s": 57.127,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 48,
+        "prompt_ms": 7372.432,
+        "prompt_per_token_ms": 153.59233333333333,
+        "prompt_per_second": 6.5107416385800505,
+        "predicted_n": 512,
+        "predicted_ms": 49739.312,
+        "predicted_per_token_ms": 97.33720547945205,
+        "predicted_per_second": 10.273563896501022
+      },
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 48,
+        "total_tokens": 560,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ]
+}

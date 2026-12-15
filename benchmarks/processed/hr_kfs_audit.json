@@ -1,0 +1,13 @@
+{
+  "matrix_dim": 1024,
+  "kronecker_grid": 32,
+  "rank_r": 32,
+  "residual_ratio": 0.015,
+  "seed": 42,
+  "fp16_kb": 2048.0,
+  "compressed_kb": 114.09,
+  "compressed_pct_of_fp16": 5.57,
+  "memory_reduction_pct": 94.43,
+  "output_rel_err": 0.63274,
+  "output_rel_err_pct": 63.27
+}

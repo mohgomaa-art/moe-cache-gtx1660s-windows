@@ -1,0 +1,71 @@
+﻿Benchmark started: 2026-12-15T00:41:48.6588203+02:00
+Model: D:\llm\models\Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated.i1-IQ3_XXS.gguf
+=== ncmoe=28 | FreeRAM_GiB=11.34 | GPU_before=631 MiB, 5336 MiB ===
+llama-bench.exe : ggml_cuda_init: found 1 CUDA devices (Total VRAM: 6143 MiB):
+At D:\llm\bench_sweep.ps1:21 char:12
++     $out = & "D:\llm\bin\llama-bench.exe" `
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ggml_cuda_init:...RAM: 6143 MiB)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Device 0: NVIDIA GeForce GTX 1660 SUPER, compute capability 7.5, VMM: yes, VRAM: 6143 MiB
+The following devices will have suboptimal performance due to a lack of tensor cores:
+  Device 0: NVIDIA GeForce GTX 1660 SUPER
+Consider compiling with -DCMAKE_CUDA_ARCHITECTURES="61-virtual;80-virtual" and -DGGML_CUDA_FORCE_MMQ=ON to force the 
+use of the Pascal code for Turing.
+load_backend: loaded CUDA backend from D:\llm\bin\ggml-cuda.dll
+load_backend: loaded RPC backend from D:\llm\bin\ggml-rpc.dll
+load_backend: loaded CPU backend from D:\llm\bin\ggml-cpu-icelake.dll
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | n_batch | n_ubatch | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         28 |     512 |      256 |   q8_0 |   q8_0 |   1 |           pp512 |       117.55 ± 20.90 |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         28 |     512 |      256 |   q8_0 |   q8_0 |   1 |           tg128 |         19.57 ± 0.39 |
+
+build: 467be7e23 (13269)
+exit=0 | PageFileCur=1309MB | PageFilePeak=1587MB | GPU_after=436 MiB, 5531 MiB
+=== ncmoe=26 | FreeRAM_GiB=11.39 | GPU_before=436 MiB, 5531 MiB ===
+llama-bench.exe : ggml_cuda_init: found 1 CUDA devices (Total VRAM: 6143 MiB):
+At D:\llm\bench_sweep.ps1:21 char:12
++     $out = & "D:\llm\bin\llama-bench.exe" `
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ggml_cuda_init:...RAM: 6143 MiB)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Device 0: NVIDIA GeForce GTX 1660 SUPER, compute capability 7.5, VMM: yes, VRAM: 6143 MiB
+The following devices will have suboptimal performance due to a lack of tensor cores:
+  Device 0: NVIDIA GeForce GTX 1660 SUPER
+Consider compiling with -DCMAKE_CUDA_ARCHITECTURES="61-virtual;80-virtual" and -DGGML_CUDA_FORCE_MMQ=ON to force the 
+use of the Pascal code for Turing.
+load_backend: loaded CUDA backend from D:\llm\bin\ggml-cuda.dll
+load_backend: loaded RPC backend from D:\llm\bin\ggml-rpc.dll
+load_backend: loaded CPU backend from D:\llm\bin\ggml-cpu-icelake.dll
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | n_batch | n_ubatch | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         26 |     512 |      256 |   q8_0 |   q8_0 |   1 |           pp512 |         46.59 ± 3.12 |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         26 |     512 |      256 |   q8_0 |   q8_0 |   1 |           tg128 |         19.12 ± 1.13 |
+
+build: 467be7e23 (13269)
+exit=0 | PageFileCur=1401MB | PageFilePeak=1587MB | GPU_after=268 MiB, 5699 MiB
+=== ncmoe=24 | FreeRAM_GiB=11.56 | GPU_before=268 MiB, 5699 MiB ===
+llama-bench.exe : ggml_cuda_init: found 1 CUDA devices (Total VRAM: 6143 MiB):
+At D:\llm\bench_sweep.ps1:21 char:12
++     $out = & "D:\llm\bin\llama-bench.exe" `
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ggml_cuda_init:...RAM: 6143 MiB)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Device 0: NVIDIA GeForce GTX 1660 SUPER, compute capability 7.5, VMM: yes, VRAM: 6143 MiB
+The following devices will have suboptimal performance due to a lack of tensor cores:
+  Device 0: NVIDIA GeForce GTX 1660 SUPER
+Consider compiling with -DCMAKE_CUDA_ARCHITECTURES="61-virtual;80-virtual" and -DGGML_CUDA_FORCE_MMQ=ON to force the 
+use of the Pascal code for Turing.
+load_backend: loaded CUDA backend from D:\llm\bin\ggml-cuda.dll
+load_backend: loaded RPC backend from D:\llm\bin\ggml-rpc.dll
+load_backend: loaded CPU backend from D:\llm\bin\ggml-cpu-icelake.dll
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | n_batch | n_ubatch | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         24 |     512 |      256 |   q8_0 |   q8_0 |   1 |           pp512 |         48.00 ± 3.29 |
+| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw |  11.03 GiB |    30.53 B | CUDA       |  99 |         24 |     512 |      256 |   q8_0 |   q8_0 |   1 |           tg128 |         19.94 ± 0.76 |
+
+build: 467be7e23 (13269)
+exit=0 | PageFileCur=1355MB | PageFilePeak=1587MB | GPU_after=293 MiB, 5674 MiB
